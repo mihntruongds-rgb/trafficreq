@@ -1,4 +1,4 @@
-const GIST_RAW_URL = process.env.GIST_RAW_URL || "https://gist.githubusercontent.com/mihntruongds-rgb/8f689a72c812a79cc0e1dd497b2aed2f/raw/6964a0f60f84e1fd1fb544002ed873811a090941/gistfile1.txt";
+const GIST_RAW_URL = process.env.GIST_RAW_URL || "https://gist.githubusercontent.com/mihntruongds-rgb/8f689a72c812a79cc0e1dd497b2aed2f/raw/89947c485241c0f6e472f6323fc1338b352794b1/gistfile1.txt";
 
 export default async function handler(req, res) {
   try {
