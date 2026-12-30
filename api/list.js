@@ -1,4 +1,4 @@
-const GIST_RAW_URL = process.env.GIST_RAW_URL || "DAN_LINK_RAW_GIST_CUA_BAN_VAO_DAY";
+const GIST_RAW_URL = process.env.GIST_RAW_URL || "https://gist.github.com/mihntruongds-rgb/8f689a72c812a79cc0e1dd497b2aed2f";
 
 export default async function handler(req, res) {
   try {
