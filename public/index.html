@@ -28,20 +28,10 @@
       padding: 20px 18px 116px;
     }
 
-    .aurora {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      pointer-events: none;
-    }
+    .aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
     .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(96px);
-      opacity: 0.48;
-      will-change: transform;
-      animation: drift 16s ease-in-out infinite alternate;
+      position: absolute; border-radius: 50%; filter: blur(96px); opacity: 0.48;
+      will-change: transform; animation: drift 16s ease-in-out infinite alternate;
     }
     .orb.a { width: 380px; height: 380px; top: -110px; left: -100px; background: #0ea5e9; }
     .orb.b { width: 360px; height: 360px; bottom: -100px; right: -100px; background: #a855f7; animation-delay: -6s; animation-duration: 19s; }
@@ -52,101 +42,46 @@
       100% { transform: translate3d(-26px, 32px, 0) scale(0.95); }
     }
 
-    .container {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 560px;
-      margin: 0 auto;
-    }
+    .container { position: relative; z-index: 1; width: 100%; max-width: 560px; margin: 0 auto; }
 
     .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 2px 22px;
-      animation: springEnter 0.58s var(--spring-ui) both;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 2px 22px; animation: springEnter 0.58s var(--spring-ui) both;
     }
     .brand-title {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-size: 26px; font-weight: 800; letter-spacing: -0.03em;
       background: linear-gradient(90deg, #e0f2fe, #c4b5fd, #fbcfe8, #e0f2fe);
-      background-size: 220% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: wave 6s linear infinite;
+      background-size: 220% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; animation: wave 6s linear infinite;
     }
     @keyframes wave { to { background-position: 220% center; } }
-    .brand-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
-      white-space: nowrap;
-    }
+    .brand-sub { font-size: 13px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
     .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #bae6fd;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      cursor: default;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; color: #bae6fd;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      cursor: default; white-space: nowrap;
     }
-    button.status-pill {
-      cursor: pointer;
-      transition: transform 0.34s var(--spring-ui), opacity 0.2s ease;
-    }
+    button.status-pill { cursor: pointer; transition: transform 0.34s var(--spring-ui), opacity 0.2s ease; }
     button.status-pill:active { transform: scale(0.9); }
-    .status-pill.ok {
-      color: #a7f3d0;
-      background: rgba(52, 211, 153, 0.14);
-      border-color: rgba(52, 211, 153, 0.35);
-    }
-    .dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: currentColor;
-      box-shadow: 0 0 8px currentColor;
-    }
+    .status-pill.ok { color: #a7f3d0; background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
 
-    .search-wrap {
-      position: relative;
-      margin-bottom: 16px;
-      animation: springEnter 0.58s var(--spring-ui) 0.05s both;
-    }
-    .search-icon {
-      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
-      width: 17px; height: 17px; color: var(--muted); pointer-events: none;
-    }
+    .search-wrap { position: relative; margin-bottom: 16px; animation: springEnter 0.58s var(--spring-ui) 0.05s both; }
+    .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--muted); pointer-events: none; }
     .search-input {
-      width: 100%;
-      padding: 14px 42px 14px 44px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(26px) saturate(180%);
-      -webkit-backdrop-filter: blur(26px) saturate(180%);
-      color: var(--text);
-      font-size: 14.5px;
-      outline: none;
-      transition: all 0.28s var(--smooth);
+      width: 100%; padding: 14px 42px 14px 44px; border-radius: 20px;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
+      color: var(--text); font-size: 14.5px; outline: none; transition: all 0.28s var(--smooth);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 30px -15px rgba(0,0,0,0.65);
     }
     .search-input::placeholder { color: rgba(210, 220, 245, 0.45); }
     .search-input:focus {
-      border-color: rgba(56, 189, 248, 0.65);
-      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(56, 189, 248, 0.65); background: rgba(255, 255, 255, 0.1);
       box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255,255,255,0.28);
     }
     .search-clear {
@@ -160,40 +95,24 @@
     .search-clear:active { transform: translateY(-50%) scale(0.88); }
 
     .seg {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.055);
-      border: 1px solid var(--border-soft);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      margin-bottom: 22px;
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
-      touch-action: pan-y;
-      user-select: none;
-      animation: springEnter 0.58s var(--spring-ui) 0.1s both;
+      position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.055); border: 1px solid var(--border-soft);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px);
+      margin-bottom: 22px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
+      touch-action: pan-y; user-select: none; animation: springEnter 0.58s var(--spring-ui) 0.1s both;
     }
     .seg-thumb {
-      position: absolute;
-      top: 4px; left: 4px;
-      width: calc((100% - 8px) / 3);
-      height: calc(100% - 8px);
-      border-radius: 999px;
-      background: linear-gradient(145deg, rgba(255,255,255,0.24), rgba(255,255,255,0.09));
+      position: absolute; top: 4px; left: 4px; width: calc((100% - 8px) / 3); height: calc(100% - 8px);
+      border-radius: 999px; background: linear-gradient(145deg, rgba(255,255,255,0.24), rgba(255,255,255,0.09));
       border: 1px solid rgba(255,255,255,0.28);
       box-shadow: 0 6px 18px -6px rgba(0,0,0,0.7), inset 0 1.5px 0 rgba(255,255,255,0.42);
-      transition: transform 0.5s var(--spring);
-      will-change: transform;
-      pointer-events: none;
+      transition: transform 0.5s var(--spring); will-change: transform; pointer-events: none;
     }
     .seg-thumb.dragging { transition: none; }
     .seg button {
       position: relative; z-index: 1; border: none; background: transparent;
-      color: var(--muted); font-size: 13.5px; font-weight: 600;
-      padding: 10px 8px; border-radius: 999px; cursor: pointer;
-      transition: color 0.25s ease, transform 0.24s var(--spring-ui);
+      color: var(--muted); font-size: 13.5px; font-weight: 600; padding: 10px 8px;
+      border-radius: 999px; cursor: pointer; transition: color 0.25s ease, transform 0.24s var(--spring-ui);
     }
     .seg button.active { color: #fff; }
     .seg button:active { transform: scale(0.93); }
@@ -204,10 +123,7 @@
       animation: springEnter 0.58s var(--spring-ui) 0.14s both;
     }
 
-    .list {
-      display: flex; flex-direction: column; gap: 2px;
-      transition: opacity 0.22s var(--smooth), transform 0.22s var(--smooth);
-    }
+    .list { display: flex; flex-direction: column; gap: 2px; transition: opacity 0.22s var(--smooth), transform 0.22s var(--smooth); }
     .is-fading { opacity: 0; transform: translateY(8px); }
 
     .row {
@@ -220,66 +136,43 @@
     .row:hover { background: rgba(255, 255, 255, 0.045); }
     .row:active { transform: scale(0.965); }
     .row.selected {
-      transform: scale(1.012);
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(56, 189, 248, 0.38);
-      backdrop-filter: blur(22px) saturate(180%);
+      transform: scale(1.012); background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(56, 189, 248, 0.38); backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 28px -16px rgba(56, 189, 248, 0.55);
     }
     .row-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
     .file-ico {
       width: 44px; height: 44px; border-radius: 15px; flex-shrink: 0;
-      display: grid; place-items: center; font-weight: 800; font-size: 13px;
-      color: #fff;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff;
       background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(168,85,247,0.32));
-      border: 1px solid rgba(255,255,255,0.18);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+      border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
     }
     .row-info { min-width: 0; }
-    .row-name {
-      font-size: 15px; font-weight: 700; letter-spacing: -0.015em;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .row-tag {
-      font-size: 12px; color: var(--muted); margin-top: 2px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
+    .row-name { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-tag { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .check-pill {
-      flex-shrink: 0; padding: 7px 13px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; color: var(--muted);
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border-soft);
+      flex-shrink: 0; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      color: var(--muted); background: rgba(255,255,255,0.06); border: 1px solid var(--border-soft);
       transition: transform 0.42s var(--spring-ui), background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
     }
     .row.selected .check-pill {
-      color: #fff;
-      background: linear-gradient(135deg, #0ea5e9, #6366f1);
-      border-color: rgba(255,255,255,0.3);
-      transform: scale(1.08);
+      color: #fff; background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: rgba(255,255,255,0.3); transform: scale(1.08);
     }
-    .divider {
-      height: 1px; margin: 0 14px;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
-    }
+    .divider { height: 1px; margin: 0 14px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent); }
     .empty { text-align: center; padding: 46px 16px; color: var(--muted); font-size: 13.5px; }
 
     .dock {
-      position: fixed; left: 50%; bottom: 18px;
-      transform: translateX(-50%) translateY(0); z-index: 20;
-      width: calc(100% - 28px); max-width: 520px;
-      padding: 10px 10px 10px 16px; border-radius: 999px;
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(0); z-index: 20;
+      width: calc(100% - 28px); max-width: 520px; padding: 10px 10px 10px 16px; border-radius: 999px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: rgba(18, 22, 34, 0.72);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(18, 22, 34, 0.72); backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%); border: 1px solid rgba(255,255,255,0.2);
       box-shadow: 0 20px 44px -12px rgba(0,0,0,0.85), inset 0 1.5px 0 rgba(255,255,255,0.28);
       transition: transform 0.56s var(--spring-ui), opacity 0.28s ease;
     }
-    .dock.hidden {
-      transform: translateX(-50%) translateY(130%) scale(0.92);
-      opacity: 0; pointer-events: none;
-    }
+    .dock.hidden { transform: translateX(-50%) translateY(130%) scale(0.92); opacity: 0; pointer-events: none; }
     .dock-text { min-width: 0; }
     .dock-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dock-sub { font-size: 11px; color: var(--muted); }
@@ -296,44 +189,18 @@
     .result-sheet {
       display: none; margin-top: 16px; padding: 14px 16px; border-radius: 20px;
       background: rgba(52, 211, 153, 0.11); border: 1px solid rgba(52, 211, 153, 0.35);
-      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
-      font-size: 13px; line-height: 1.5;
-      transition: opacity 0.24s var(--smooth), transform 0.24s var(--smooth);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); font-size: 13px; line-height: 1.5;
     }
-    .result-sheet.err {
-      background: rgba(251, 113, 133, 0.12);
-      border-color: rgba(251, 113, 133, 0.38); color: #fecdd3;
-    }
-    .result-sheet.show {
-      display: block;
-      animation: springSheet 0.5s var(--spring-ui) both;
-    }
-    .result-sheet a {
-      display: inline-block; margin-top: 4px; color: #a7f3d0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      word-break: break-all; text-decoration: underline;
-    }
+    .result-sheet.err { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.38); color: #fecdd3; }
+    .result-sheet.show { display: block; animation: springSheet 0.5s var(--spring-ui) both; }
 
-    @keyframes springEnter {
-      0%   { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.96); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    }
-    @keyframes springRow {
-      0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.97); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    }
-    @keyframes springSheet {
-      0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.94); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    }
+    @keyframes springEnter { 0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.96); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+    @keyframes springRow   { 0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.97); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+    @keyframes springSheet { 0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.94); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
   </style>
 </head>
 <body>
-  <div class="aurora">
-    <div class="orb a"></div>
-    <div class="orb b"></div>
-    <div class="orb c"></div>
-  </div>
+  <div class="aurora"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
 
   <main class="container">
     <header class="header">
@@ -342,18 +209,14 @@
         <div class="brand-sub">Vượt Link4Sub • IP-Lock</div>
       </div>
       <div class="header-actions">
-        <button type="button" id="sfxBtn" class="status-pill" aria-label="Bật/tắt âm thanh">SFX On</button>
-        <div class="status-pill" id="statusPill">
-          <span class="dot"></span>
-          <span id="statusText">Chưa vượt</span>
-        </div>
+        <button type="button" id="sfxBtn" class="status-pill">SFX On</button>
+        <div class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Chưa vượt</span></div>
       </div>
     </header>
 
     <div class="search-wrap">
       <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="m20 20-3.5-3.5"></path>
+        <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
       </svg>
       <input id="searchInput" class="search-input" type="search" placeholder="Tìm tên file, mod, cheat, iOS, Android..." autocomplete="off" />
       <button id="clearBtn" class="search-clear" type="button" aria-label="Xóa tìm kiếm">×</button>
@@ -366,11 +229,7 @@
       <button type="button" data-cat="cheat" data-idx="2">Cheat</button>
     </nav>
 
-    <div class="meta-bar">
-      <span id="countText">Đang tải danh sách...</span>
-      <span>IP-Lock • Cổng ẩn</span>
-    </div>
-
+    <div class="meta-bar"><span id="countText">Đang tải danh sách...</span><span>IP-Lock • Cổng ẩn</span></div>
     <section class="list" id="fileList"></section>
     <div class="result-sheet" id="resultSheet"></div>
   </main>
@@ -385,9 +244,7 @@
 
   <script>
     const SFX = (() => {
-      let ctx = null;
-      let muted = localStorage.getItem("sfx_muted") === "1";
-
+      let ctx = null, muted = localStorage.getItem("sfx_muted") === "1";
       function ensure() {
         if (muted) return null;
         const AC = window.AudioContext || window.webkitAudioContext;
@@ -396,315 +253,150 @@
         if (ctx.state === "suspended") ctx.resume().catch(() => {});
         return ctx;
       }
-
       function drop({ f0 = 420, f1 = 980, dur = 0.085, gain = 0.075, type = "sine", delay = 0, bell = false }) {
-        const c = ensure();
-        if (!c) return;
-        const t = c.currentTime + delay;
-
-        const osc = c.createOscillator();
-        const g = c.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(f0, t);
+        const c = ensure(); if (!c) return;
+        const t = c.currentTime + delay, osc = c.createOscillator(), g = c.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(f0, t);
         if (!bell) osc.frequency.exponentialRampToValueAtTime(Math.max(80, f1), t + dur);
-
         g.gain.setValueAtTime(0.0001, t);
         g.gain.linearRampToValueAtTime(gain, t + Math.min(0.009, dur * 0.18));
         g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
-        osc.connect(g).connect(c.destination);
-        osc.start(t);
-        osc.stop(t + dur + 0.02);
+        osc.connect(g).connect(c.destination); osc.start(t); osc.stop(t + dur + 0.02);
       }
-
       return {
         unlock() { ensure(); },
         tick()   { drop({ f0: 620, f1: 1080, dur: 0.048, gain: 0.055 }); },
         snap()   { drop({ f0: 520, f1: 1180, dur: 0.082, gain: 0.072 }); },
         tap()    { drop({ f0: 440, f1: 880,  dur: 0.075, gain: 0.07 }); },
         close()  { drop({ f0: 780, f1: 320,  dur: 0.085, gain: 0.065 }); },
-        launch() {
-          drop({ f0: 480, f1: 860,  dur: 0.08, gain: 0.065, delay: 0 });
-          drop({ f0: 784, f1: 784,  dur: 0.14, gain: 0.05,  delay: 0.065, bell: true });
-        },
-        ok() {
-          drop({ f0: 880,  f1: 880,  dur: 0.12, gain: 0.06, delay: 0,     bell: true });
-          drop({ f0: 1175, f1: 1175, dur: 0.22, gain: 0.065, delay: 0.08, bell: true });
-        },
-        err() {
-          drop({ f0: 360, f1: 190, dur: 0.14, gain: 0.065, type: "triangle", delay: 0 });
-          drop({ f0: 260, f1: 150, dur: 0.16, gain: 0.055, type: "triangle", delay: 0.09 });
-        },
+        launch() { drop({ f0: 480, f1: 860, dur: 0.08, gain: 0.065 }); drop({ f0: 784, f1: 784, dur: 0.14, gain: 0.05, delay: 0.065, bell: true }); },
+        ok()     { drop({ f0: 880, f1: 880, dur: 0.12, gain: 0.06, bell: true }); drop({ f0: 1175, f1: 1175, dur: 0.22, gain: 0.065, delay: 0.08, bell: true }); },
+        err()    { drop({ f0: 360, f1: 190, dur: 0.14, gain: 0.065, type: "triangle" }); drop({ f0: 260, f1: 150, dur: 0.16, gain: 0.055, type: "triangle", delay: 0.09 }); },
         isMuted() { return muted; },
-        toggle() {
-          muted = !muted;
-          localStorage.setItem("sfx_muted", muted ? "1" : "0");
-          if (!muted) { ensure(); this.snap(); }
-          else { this.close(); }
-          return muted;
-        }
+        toggle() { muted = !muted; localStorage.setItem("sfx_muted", muted ? "1" : "0"); if (!muted) { ensure(); this.snap(); } else { this.close(); } return muted; }
       };
     })();
-
     window.addEventListener("pointerdown", () => SFX.unlock(), { passive: true });
 
     const sfxBtn = document.getElementById("sfxBtn");
-    function syncSfxBtn() {
-      sfxBtn.textContent = SFX.isMuted() ? "SFX Off" : "SFX On";
-      sfxBtn.style.opacity = SFX.isMuted() ? "0.55" : "1";
-    }
+    const syncSfxBtn = () => { sfxBtn.textContent = SFX.isMuted() ? "SFX Off" : "SFX On"; sfxBtn.style.opacity = SFX.isMuted() ? "0.55" : "1"; };
     sfxBtn.addEventListener("click", () => { SFX.toggle(); syncSfxBtn(); });
     syncSfxBtn();
 
     const params = new URLSearchParams(location.search);
     const verified = params.get("done") === "1" || sessionStorage.getItem("l4s_ok") === "1";
     if (params.get("done") === "1") sessionStorage.setItem("l4s_ok", "1");
+    if (verified) { document.getElementById("statusPill").classList.add("ok"); document.getElementById("statusText").textContent = "Đã vượt"; }
 
-    const statusPill = document.getElementById("statusPill");
-    const statusText = document.getElementById("statusText");
-    if (verified) {
-      statusPill.classList.add("ok");
-      statusText.textContent = "Đã vượt";
-    }
-
-    let FILES = [];
-    let activeCat = "all";
-    let query = "";
-    let selectedSlug = params.get("slug") || "";
-    let fadeTimer = null;
-
+    let FILES = [], activeCat = "all", query = "", selectedSlug = params.get("slug") || "", fadeTimer = null;
     const CATS = ["all", "mod", "cheat"];
-    const searchInput = document.getElementById("searchInput");
-    const clearBtn = document.getElementById("clearBtn");
-    const segEl = document.getElementById("segTabs");
-    const segThumb = document.getElementById("segThumb");
-    const segButtons = [...document.querySelectorAll("#segTabs button")];
-    const listEl = document.getElementById("fileList");
-    const countText = document.getElementById("countText");
-    const dock = document.getElementById("dock");
-    const dockTitle = document.getElementById("dockTitle");
-    const dockSub = document.getElementById("dockSub");
-    const dockBtn = document.getElementById("dockBtn");
+    const searchInput = document.getElementById("searchInput"), clearBtn = document.getElementById("clearBtn");
+    const segEl = document.getElementById("segTabs"), segThumb = document.getElementById("segThumb"), segButtons = [...document.querySelectorAll("#segTabs button")];
+    const listEl = document.getElementById("fileList"), countText = document.getElementById("countText");
+    const dock = document.getElementById("dock"), dockTitle = document.getElementById("dockTitle"), dockSub = document.getElementById("dockSub"), dockBtn = document.getElementById("dockBtn");
     const resultSheet = document.getElementById("resultSheet");
 
-    function normalize(str) {
-      return (str || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/đ/g, "d")
-        .trim();
-    }
-
-    function detectType(f) {
-      const s = normalize(`${f.slug} ${f.name} ${f.tag}`);
-      if (s.includes("cheat") || s.includes("hack") || s.includes("script") || s.includes("cfg")) return "cheat";
-      return "mod";
-    }
-
-    function getFiltered() {
-      const q = normalize(query);
-      return FILES.filter((f) => {
-        if (activeCat !== "all" && detectType(f) !== activeCat) return false;
-        if (!q) return true;
-        return normalize(`${f.name} ${f.tag} ${f.slug}`).includes(q);
-      });
-    }
+    const normalize = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+    const detectType = (f) => { const s = normalize(`${f.slug} ${f.name} ${f.tag}`); return (s.includes("cheat") || s.includes("hack") || s.includes("script") || s.includes("cfg")) ? "cheat" : "mod"; };
+    const getFiltered = () => { const q = normalize(query); return FILES.filter((f) => (activeCat === "all" || detectType(f) === activeCat) && (!q || normalize(`${f.name} ${f.tag} ${f.slug}`).includes(q))); };
 
     function render() {
       const items = getFiltered();
       countText.textContent = `${items.length} file khả dụng`;
       listEl.innerHTML = "";
-
       if (!items.length) {
         listEl.innerHTML = `<div class="empty">Không tìm thấy file phù hợp.</div>`;
       } else {
         items.forEach((f, i) => {
           const isSel = f.slug === selectedSlug;
-          const badgeTxt = detectType(f) === "cheat" ? "CH" : "MD";
           const row = document.createElement("div");
           row.className = "row" + (isSel ? " selected" : "");
           row.style.animationDelay = `${Math.min(i * 0.035, 0.25)}s`;
-          row.innerHTML = `
-            <div class="row-left">
-              <div class="file-ico">${badgeTxt}</div>
-              <div class="row-info">
-                <div class="row-name">${f.name}</div>
-                <div class="row-tag">${f.tag || f.slug}</div>
-              </div>
-            </div>
-            <div class="check-pill">${isSel ? "Đã chọn" : "Chọn"}</div>
-          `;
-          row.onclick = () => {
-            const wasSel = f.slug === selectedSlug;
-            selectedSlug = wasSel ? "" : f.slug;
-            wasSel ? SFX.close() : SFX.tap();
-            resultSheet.className = "result-sheet";
-            render();
-          };
+          row.innerHTML = `<div class="row-left"><div class="file-ico">${detectType(f) === "cheat" ? "CH" : "MD"}</div><div class="row-info"><div class="row-name">${f.name}</div><div class="row-tag">${f.tag || f.slug}</div></div></div><div class="check-pill">${isSel ? "Đã chọn" : "Chọn"}</div>`;
+          row.onclick = () => { const wasSel = f.slug === selectedSlug; selectedSlug = wasSel ? "" : f.slug; wasSel ? SFX.close() : SFX.tap(); resultSheet.className = "result-sheet"; render(); };
           listEl.appendChild(row);
-
-          if (i < items.length - 1) {
-            const div = document.createElement("div");
-            div.className = "divider";
-            listEl.appendChild(div);
-          }
+          if (i < items.length - 1) { const div = document.createElement("div"); div.className = "divider"; listEl.appendChild(div); }
         });
       }
-
       const selFile = FILES.find((f) => f.slug === selectedSlug);
-      if (!selFile) {
-        dock.classList.add("hidden");
-      } else {
-        dock.classList.remove("hidden");
-        dockTitle.textContent = selFile.name;
-        dockSub.textContent = "Khóa IP & vượt Link4Sub qua cổng ẩn";
-        dockBtn.textContent = "Vượt ngay";
-      }
+      if (!selFile) dock.classList.add("hidden");
+      else { dock.classList.remove("hidden"); dockTitle.textContent = selFile.name; dockSub.textContent = "Khóa IP & vượt Link4Sub qua cổng ẩn"; dockBtn.textContent = "Vượt ngay"; }
     }
 
     function syncThumb(idx, animate = true) {
       const clamped = Math.max(0, Math.min(2, idx));
-      const tabW = segEl.clientWidth / 3;
       segThumb.classList.toggle("dragging", !animate);
-      segThumb.style.transform = `translate3d(${clamped * tabW}px, 0, 0)`;
+      segThumb.style.transform = `translate3d(${clamped * (segEl.clientWidth / 3)}px, 0, 0)`;
     }
-
     function setTab(idx, playSound = true) {
-      const clamped = Math.max(0, Math.min(2, idx));
-      const changed = CATS[clamped] !== activeCat;
+      const clamped = Math.max(0, Math.min(2, idx)), changed = CATS[clamped] !== activeCat;
       segButtons.forEach((b, i) => b.classList.toggle("active", i === clamped));
-      syncThumb(clamped, true);
-      activeCat = CATS[clamped];
+      syncThumb(clamped, true); activeCat = CATS[clamped];
       if (playSound && changed) SFX.snap();
-
-      clearTimeout(fadeTimer);
-      listEl.classList.add("is-fading");
-      fadeTimer = setTimeout(() => {
-        render();
-        requestAnimationFrame(() => listEl.classList.remove("is-fading"));
-      }, 130);
+      clearTimeout(fadeTimer); listEl.classList.add("is-fading");
+      fadeTimer = setTimeout(() => { render(); requestAnimationFrame(() => listEl.classList.remove("is-fading")); }, 130);
     }
 
     let dragging = false, moved = false, startX = 0, baseIdx = 0, curDelta = 0, activePointerId = null, lastTickIdx = 0;
-
-    segButtons.forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        if (moved) return;
-        e.preventDefault();
-        setTab(Number(btn.dataset.idx));
-      });
-    });
-
-    segEl.addEventListener("pointerdown", (e) => {
-      if (e.button !== undefined && e.button !== 0) return;
-      const btn = e.target.closest("button");
-      baseIdx = btn ? Number(btn.dataset.idx) : CATS.indexOf(activeCat);
-      lastTickIdx = baseIdx;
-      dragging = true; moved = false; curDelta = 0;
-      startX = e.clientX; activePointerId = e.pointerId;
-    });
-
+    segButtons.forEach((btn) => btn.addEventListener("click", (e) => { if (!moved) { e.preventDefault(); setTab(Number(btn.dataset.idx)); } }));
+    segEl.addEventListener("pointerdown", (e) => { if (e.button && e.button !== 0) return; const btn = e.target.closest("button"); baseIdx = btn ? Number(btn.dataset.idx) : CATS.indexOf(activeCat); lastTickIdx = baseIdx; dragging = true; moved = false; curDelta = 0; startX = e.clientX; activePointerId = e.pointerId; });
     segEl.addEventListener("pointermove", (e) => {
       if (!dragging || e.pointerId !== activePointerId) return;
       curDelta = e.clientX - startX;
-      if (!moved && Math.abs(curDelta) > 8) {
-        moved = true;
-        segEl.setPointerCapture?.(e.pointerId);
-        segThumb.classList.add("dragging");
-      }
+      if (!moved && Math.abs(curDelta) > 8) { moved = true; segEl.setPointerCapture?.(e.pointerId); segThumb.classList.add("dragging"); }
       if (!moved) return;
-      const tabW = segEl.clientWidth / 3;
-      const clampedPx = Math.max(0, Math.min(tabW * 2, baseIdx * tabW + curDelta));
+      const tabW = segEl.clientWidth / 3, clampedPx = Math.max(0, Math.min(tabW * 2, baseIdx * tabW + curDelta));
       segThumb.style.transform = `translate3d(${clampedPx}px, 0, 0) scale(1.03)`;
       const approxIdx = Math.round(clampedPx / tabW);
-      if (approxIdx !== lastTickIdx) {
-        lastTickIdx = approxIdx;
-        SFX.tick();
-      }
+      if (approxIdx !== lastTickIdx) { lastTickIdx = approxIdx; SFX.tick(); }
     });
-
     function finishPointer(e) {
       if (!dragging || e.pointerId !== activePointerId) return;
-      const wasMoved = moved;
-      const tabW = segEl.clientWidth / 3 || 1;
-      const nextIdx = wasMoved ? Math.round((baseIdx * tabW + curDelta) / tabW) : baseIdx;
+      const wasMoved = moved, tabW = segEl.clientWidth / 3 || 1, nextIdx = wasMoved ? Math.round((baseIdx * tabW + curDelta) / tabW) : baseIdx;
       dragging = false; activePointerId = null; curDelta = 0;
       if (segEl.hasPointerCapture?.(e.pointerId)) segEl.releasePointerCapture(e.pointerId);
-      if (wasMoved) {
-        setTab(nextIdx);
-        setTimeout(() => { moved = false; }, 0);
-      } else {
-        moved = false;
-      }
+      if (wasMoved) { setTab(nextIdx); setTimeout(() => { moved = false; }, 0); } else moved = false;
     }
-
-    segEl.addEventListener("pointerup", finishPointer);
-    segEl.addEventListener("pointercancel", finishPointer);
+    segEl.addEventListener("pointerup", finishPointer); segEl.addEventListener("pointercancel", finishPointer);
     window.addEventListener("resize", () => syncThumb(CATS.indexOf(activeCat), false));
 
-    searchInput.addEventListener("input", (e) => {
-      query = e.target.value;
-      clearBtn.classList.toggle("show", query.length > 0);
-      render();
-    });
-    clearBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      query = "";
-      clearBtn.classList.remove("show");
-      SFX.close();
-      searchInput.focus();
-      render();
-    });
+    searchInput.addEventListener("input", (e) => { query = e.target.value; clearBtn.classList.toggle("show", query.length > 0); render(); });
+    clearBtn.addEventListener("click", () => { searchInput.value = ""; query = ""; clearBtn.classList.remove("show"); SFX.close(); searchInput.focus(); render(); });
 
     dockBtn.addEventListener("click", async () => {
       const selFile = FILES.find((f) => f.slug === selectedSlug);
       if (!selFile) return;
-
-      SFX.launch();
-      dockBtn.disabled = true;
-      dockBtn.textContent = "Đang khóa IP...";
+      SFX.launch(); dockBtn.disabled = true; dockBtn.textContent = "Đang khóa IP...";
       try {
-        const res = await fetch("/api/gate-start", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ slug: selFile.slug })
-        });
-        const raw = await res.text();
-        let data = {};
-        try { data = JSON.parse(raw); } catch {}
+        const res = await fetch("/api/gate-start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: selFile.slug }) });
+        const raw = await res.text(); let data = {}; try { data = JSON.parse(raw); } catch {}
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}: ${raw.slice(0, 140)}`);
 
+        const gu = new URL(data.gateUrl, location.origin);
+        const sid = data.sid || gu.searchParams.get("sid") || "";
+        const slug = gu.searchParams.get("slug") || selFile.slug;
+        const exp = gu.searchParams.get("exp") || "";
+        const sig = gu.searchParams.get("sig") || "";
+        const now = String(Date.now());
+
+        ["pending_sid","pending_slug","pending_exp","pending_sig","pending_started_at"].forEach((k, i) => sessionStorage.setItem(k, [sid,slug,exp,sig,now][i]));
+        [["l4s_sid",sid],["l4s_slug",slug],["l4s_exp",exp],["l4s_sig",sig],["l4s_start",now]].forEach(([k,v]) => { document.cookie = `${k}=${encodeURIComponent(v)}; Max-Age=900; Path=/; SameSite=Lax`; });
+
         SFX.ok();
-        sessionStorage.setItem("pending_gate_url", data.gateUrl);
-        const target = selFile.l4sUrl
-          ? `${selFile.l4sUrl}${selFile.l4sUrl.includes("?") ? "&" : "?"}redirect=${encodeURIComponent(data.gateUrl)}`
-          : data.gateUrl;
+        const target = selFile.l4sUrl || data.gateUrl;
         setTimeout(() => { location.href = target; }, 160);
       } catch (err) {
-        SFX.err();
-        resultSheet.className = "result-sheet err show";
-        resultSheet.textContent = err.message || "Lỗi kết nối server.";
-      } finally {
-        dockBtn.disabled = false;
-        dockBtn.textContent = "Vượt ngay";
-      }
+        SFX.err(); resultSheet.className = "result-sheet err show"; resultSheet.textContent = err.message || "Lỗi kết nối server.";
+      } finally { dockBtn.disabled = false; dockBtn.textContent = "Vượt ngay"; }
     });
 
-    async function loadFiles() {
+    (async () => {
       try {
-        const res = await fetch("/api/list");
-        const data = await res.json();
-        FILES = Array.isArray(data.files)
-          ? data.files.filter((f) => f && f.slug && f.name && !String(f.name).startsWith("`") && !String(f.name).startsWith("*"))
-          : [];
-      } catch {
-        FILES = [];
-      }
+        const res = await fetch("/api/list"); const data = await res.json();
+        FILES = Array.isArray(data.files) ? data.files.filter((f) => f && f.slug && f.name && !String(f.name).startsWith("`") && !String(f.name).startsWith("*")) : [];
+      } catch { FILES = []; }
       render();
-    }
-
-    loadFiles();
+    })();
   </script>
 </body>
 </html>
