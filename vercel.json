@@ -1,7 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/issue", "destination": "/api/issue" },
-    { "source": "/api/dl", "destination": "/api/dl" },
-    { "source": "/g/:slug([a-zA-Z0-9_-]+)", "destination": "/public/gate.html" }
+    { "source": "/v", "destination": "/v.html" },
+    { "source": "/dl", "destination": "/dl.html" }
   ]
 }
