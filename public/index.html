@@ -2,1313 +2,679 @@
 <html lang="vi" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#040611" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>mihntruong • Liquid Glass Vault</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>mihntruong • Vault</title>
   <style>
-    /* =========================================================================
-       0. DESIGN TOKENS & LIQUID GLASS SYSTEM
-       ========================================================================= */
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     :root {
-      --bg-base: #03040a;
-      --bg-elevated: #080c18;
-      --text-primary: #f6f8ff;
-      --text-secondary: rgba(224, 232, 252, 0.72);
-      --text-muted: rgba(182, 196, 228, 0.52);
-
-      --glass-1: rgba(255, 255, 255, 0.045);
-      --glass-2: rgba(255, 255, 255, 0.08);
-      --glass-3: rgba(255, 255, 255, 0.14);
-      --glass-dark: rgba(9, 13, 24, 0.76);
-
-      --line-soft: rgba(255, 255, 255, 0.09);
-      --line-mid: rgba(255, 255, 255, 0.17);
-      --line-hi: rgba(255, 255, 255, 0.32);
-
-      --sky: #38bdf8;
-      --indigo: #6366f1;
-      --violet: #a855f7;
-      --pink: #ec4899;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-
-      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --ease-exit: cubic-bezier(0.4, 0, 1, 1);
-
-      --radius-xs: 10px;
-      --radius-sm: 14px;
-      --radius-md: 20px;
-      --radius-lg: 26px;
-      --radius-xl: 32px;
-      --radius-pill: 999px;
-
-      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      background: var(--bg-base);
-      color-scheme: dark;
-      scroll-behavior: smooth;
+      --bg: #03040a;
+      --text: #f5f7ff;
+      --muted: rgba(215, 224, 245, 0.62);
+      --border: rgba(255, 255, 255, 0.16);
+      --border-soft: rgba(255, 255, 255, 0.09);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     body {
       min-height: 100svh;
-      background: var(--bg-base);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      padding: max(18px, env(safe-area-inset-top)) 16px calc(120px + env(safe-area-inset-bottom));
-      position: relative;
+      padding: 20px 18px 116px;
     }
 
-    /* =========================================================================
-       1. AMBIENT AURORA & DOT-MATRIX CANVAS
-       ========================================================================= */
-    .bg-layer {
+    .aurora {
       position: fixed;
       inset: 0;
       z-index: 0;
-      pointer-events: none;
       overflow: hidden;
+      pointer-events: none;
     }
-
-    #dotCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0.42;
-    }
-
-    .aurora-orb {
+    .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(105px);
-      mix-blend-mode: screen;
+      filter: blur(96px);
+      opacity: 0.48;
       will-change: transform;
-      animation: orbFloat 18s ease-in-out infinite alternate;
+      animation: drift 16s ease-in-out infinite alternate;
     }
-    .orb-1 {
-      width: 420px; height: 420px;
-      top: -140px; left: -120px;
-      background: radial-gradient(circle, rgba(14,165,233,0.52), rgba(99,102,241,0.12) 70%);
-    }
-    .orb-2 {
-      width: 390px; height: 390px;
-      bottom: -130px; right: -110px;
-      background: radial-gradient(circle, rgba(168,85,247,0.48), rgba(236,72,153,0.1) 70%);
-      animation-delay: -7s;
-      animation-duration: 22s;
-    }
-    .orb-3 {
-      width: 280px; height: 280px;
-      top: 42%; left: 56%;
-      background: radial-gradient(circle, rgba(236,72,153,0.28), transparent 72%);
-      animation-delay: -12s;
-      animation-duration: 25s;
-    }
-    @keyframes orbFloat {
+    .orb.a { width: 380px; height: 380px; top: -110px; left: -100px; background: #0ea5e9; }
+    .orb.b { width: 360px; height: 360px; bottom: -100px; right: -100px; background: #a855f7; animation-delay: -6s; animation-duration: 19s; }
+    .orb.c { width: 260px; height: 260px; top: 38%; left: 55%; background: #ec4899; opacity: 0.28; animation-delay: -11s; animation-duration: 21s; }
+    @keyframes drift {
       0%   { transform: translate3d(0, 0, 0) scale(1); }
-      50%  { transform: translate3d(36px, -30px, 0) scale(1.09); }
-      100% { transform: translate3d(-28px, 34px, 0) scale(0.95); }
+      50%  { transform: translate3d(34px, -28px, 0) scale(1.1); }
+      100% { transform: translate3d(-26px, 32px, 0) scale(0.95); }
     }
 
-    /* =========================================================================
-       2. FRAMELESS CONTAINER & FADE TRANSITIONS
-       ========================================================================= */
-    .app-shell {
+    .container {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 620px;
+      max-width: 560px;
       margin: 0 auto;
     }
 
-    .fade-section {
-      opacity: 1;
-      transform: translate3d(0, 0, 0);
-      transition: opacity 0.28s var(--ease-smooth), transform 0.34s var(--ease-smooth);
-    }
-    .fade-section.is-leaving {
-      opacity: 0;
-      transform: translate3d(0, 10px, 0);
-      pointer-events: none;
-    }
-    .fade-section.is-entering {
-      opacity: 0;
-      transform: translate3d(0, -8px, 0);
-    }
-
-    /* =========================================================================
-       3. HEADER & CLEAN MENU (NO /v EXPOSED)
-       ========================================================================= */
-    .topbar {
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 6px 2px 18px;
+      gap: 10px;
+      padding: 8px 2px 22px;
     }
-
-    .brand-wave {
-      font-size: 28px;
-      font-weight: 850;
-      letter-spacing: -0.035em;
-      line-height: 1.05;
-      background: linear-gradient(95deg, #e0f2fe 0%, #93c5fd 28%, #d8b4fe 58%, #fbcfe8 82%, #e0f2fe 100%);
-      background-size: 240% auto;
+    .brand-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(90deg, #e0f2fe, #c4b5fd, #fbcfe8, #e0f2fe);
+      background-size: 220% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: textWave 7s linear infinite;
+      animation: wave 6s linear infinite;
     }
-    @keyframes textWave {
-      to { background-position: 240% center; }
-    }
+    @keyframes wave { to { background-position: 220% center; } }
+    .brand-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
-    .brand-sub {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .status-chip {
+    .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      border-radius: 999px;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 600;
       color: #bae6fd;
-      background: rgba(56, 189, 248, 0.13);
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      transition: all 0.3s var(--ease-smooth);
+      cursor: default;
     }
-    .status-chip.verified {
+    button.status-pill { cursor: pointer; transition: transform 0.2s var(--spring), opacity 0.2s ease; }
+    button.status-pill:active { transform: scale(0.93); }
+    .status-pill.ok {
       color: #a7f3d0;
-      background: rgba(52, 211, 153, 0.15);
-      border-color: rgba(52, 211, 153, 0.38);
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.35);
     }
-    .status-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
       background: currentColor;
-      box-shadow: 0 0 10px currentColor;
+      box-shadow: 0 0 8px currentColor;
     }
 
-    .icon-btn {
-      width: 38px; height: 38px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--line-mid);
-      background: var(--glass-2);
-      color: var(--text-primary);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      transition: transform 0.24s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
-    }
-    .icon-btn:hover { background: var(--glass-3); border-color: var(--line-hi); }
-    .icon-btn:active { transform: scale(0.9); }
-
-    /* Frameless Quick Menu Strip */
-    .menu-strip {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 0 2px 14px;
-    }
-    .menu-strip::-webkit-scrollbar { display: none; }
-
-    .menu-pill {
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 13px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--line-soft);
-      background: var(--glass-1);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.26s var(--ease-spring);
-    }
-    .menu-pill:hover {
-      color: var(--text-primary);
-      background: var(--glass-2);
-      border-color: var(--line-mid);
-    }
-    .menu-pill.active {
-      color: #fff;
-      background: linear-gradient(135deg, rgba(56,189,248,0.26), rgba(168,85,247,0.26));
-      border-color: rgba(125,211,252,0.45);
-    }
-    .menu-count {
-      padding: 1px 6px;
-      border-radius: var(--radius-pill);
-      background: rgba(255,255,255,0.14);
-      font-size: 10.5px;
-      font-family: var(--font-mono);
-    }
-
-    /* =========================================================================
-       4. SMART SEARCH & HISTORY
-       ========================================================================= */
-    .search-box {
-      position: relative;
-      margin-bottom: 12px;
-    }
-    .search-ico {
-      position: absolute;
-      left: 16px; top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      pointer-events: none;
+    .search-wrap { position: relative; margin-bottom: 16px; }
+    .search-icon {
+      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+      width: 17px; height: 17px; color: var(--muted); pointer-events: none;
     }
     .search-input {
       width: 100%;
-      padding: 14px 74px 14px 44px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--line-mid);
-      background: var(--glass-2);
-      backdrop-filter: blur(28px) saturate(185%);
-      -webkit-backdrop-filter: blur(28px) saturate(185%);
-      color: var(--text-primary);
+      padding: 14px 42px 14px 44px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      color: var(--text);
       font-size: 14.5px;
       outline: none;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 12px 32px -18px rgba(0,0,0,0.75);
-      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+      transition: all 0.28s var(--smooth);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 30px -15px rgba(0,0,0,0.65);
     }
-    .search-input::placeholder { color: var(--text-muted); }
+    .search-input::placeholder { color: rgba(210, 220, 245, 0.45); }
     .search-input:focus {
-      border-color: rgba(56, 189, 248, 0.72);
-      background: rgba(255,255,255,0.11);
-      box-shadow: 0 0 0 4px rgba(56,189,248,0.18), inset 0 1px 0 rgba(255,255,255,0.3);
+      border-color: rgba(56, 189, 248, 0.65);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255,255,255,0.28);
     }
-    .search-tools {
-      position: absolute;
-      right: 10px; top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      align-items: center;
-      gap: 4px;
+    .search-clear {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.14); color: #fff; font-size: 13px;
+      cursor: pointer; display: none; align-items: center; justify-content: center;
     }
-    .search-mini-btn {
-      border: none;
-      border-radius: var(--radius-pill);
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      background: rgba(255,255,255,0.1);
-      cursor: pointer;
-    }
-    .search-mini-btn:hover { color: #fff; background: rgba(255,255,255,0.18); }
+    .search-clear.show { display: flex; }
 
-    .history-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-      min-height: 0;
-    }
-    .history-chip {
-      border: 1px solid var(--line-soft);
-      background: var(--glass-1);
-      color: var(--text-secondary);
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .history-chip:hover { color: #fff; border-color: var(--line-mid); }
-
-    /* =========================================================================
-       5. DRAG-ENABLED IOS SPRING 3-TAB SEGMENTED CONTROL
-       ========================================================================= */
-    .spring-seg {
+    .seg {
       position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       padding: 4px;
-      border-radius: var(--radius-pill);
+      border-radius: 999px;
       background: rgba(255, 255, 255, 0.055);
-      border: 1px solid var(--line-mid);
-      backdrop-filter: blur(26px) saturate(190%);
-      -webkit-backdrop-filter: blur(26px) saturate(190%);
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.45), 0 12px 28px -18px rgba(0,0,0,0.8);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      margin-bottom: 22px;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
       touch-action: pan-y;
       user-select: none;
-      margin-bottom: 14px;
     }
-
-    .spring-thumb {
+    .seg-thumb {
       position: absolute;
       top: 4px; left: 4px;
       width: calc((100% - 8px) / 3);
       height: calc(100% - 8px);
-      border-radius: var(--radius-pill);
-      background: linear-gradient(145deg, rgba(255,255,255,0.28), rgba(255,255,255,0.09));
-      border: 1px solid rgba(255,255,255,0.34);
-      box-shadow:
-        0 8px 20px -6px rgba(0,0,0,0.75),
-        inset 0 1.5px 0 rgba(255,255,255,0.52);
-      transition: transform 0.56s var(--ease-spring), border-color 0.25s ease;
-      pointer-events: none;
+      border-radius: 999px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.24), rgba(255,255,255,0.09));
+      border: 1px solid rgba(255,255,255,0.28);
+      box-shadow: 0 6px 18px -6px rgba(0,0,0,0.7), inset 0 1.5px 0 rgba(255,255,255,0.42);
+      transition: transform 0.5s var(--spring);
       will-change: transform;
+      pointer-events: none;
     }
-    .spring-thumb.is-dragging {
-      transition: none;
-      border-color: rgba(125,211,252,0.75);
-      box-shadow:
-        0 14px 28px -6px rgba(56,189,248,0.45),
-        inset 0 1.5px 0 rgba(255,255,255,0.68);
+    .seg-thumb.dragging { transition: none; }
+    .seg button {
+      position: relative; z-index: 1; border: none; background: transparent;
+      color: var(--muted); font-size: 13.5px; font-weight: 600;
+      padding: 10px 8px; border-radius: 999px; cursor: pointer;
+      transition: color 0.25s ease, transform 0.18s var(--spring);
+    }
+    .seg button.active { color: #fff; }
+    .seg button:active { transform: scale(0.94); }
+
+    .meta-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); padding: 0 4px 10px;
     }
 
-    .spring-seg button {
-      position: relative;
-      z-index: 1;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 13.5px;
-      font-weight: 700;
-      padding: 11px 8px;
-      border-radius: var(--radius-pill);
-      cursor: pointer;
-      transition: color 0.22s ease, transform 0.2s var(--ease-spring);
+    .list {
+      display: flex; flex-direction: column; gap: 2px;
+      transition: opacity 0.22s var(--smooth), transform 0.22s var(--smooth);
     }
-    .spring-seg button.active { color: #ffffff; }
-    .spring-seg button:active { transform: scale(0.94); }
+    .is-fading { opacity: 0; transform: translateY(8px); }
 
-    /* =========================================================================
-       6. FILTER CHIPS & SORT BAR (FRAMELESS)
-       ========================================================================= */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 0 2px 12px;
-      font-size: 12px;
-      color: var(--text-secondary);
+    .row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 15px 14px; border-radius: 20px; cursor: pointer;
+      background: transparent; border: 1px solid transparent;
+      transition: all 0.28s var(--smooth);
+      animation: rowIn 0.36s var(--smooth) both;
     }
-    .platform-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .plat-chip {
-      border: 1px solid var(--line-soft);
-      background: transparent;
-      color: var(--text-muted);
-      padding: 5px 10px;
-      border-radius: var(--radius-pill);
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s var(--ease-smooth);
-    }
-    .plat-chip.active {
-      color: #e0f2fe;
-      background: rgba(56,189,248,0.16);
-      border-color: rgba(56,189,248,0.42);
-    }
-    .sort-select {
-      border: 1px solid var(--line-soft);
-      background: var(--glass-1);
-      color: var(--text-secondary);
-      border-radius: var(--radius-pill);
-      padding: 5px 11px;
-      font-size: 11.5px;
-      outline: none;
-      cursor: pointer;
-    }
-
-    /* =========================================================================
-       7. FRAMELESS FILE LIST
-       ========================================================================= */
-    .catalog {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .file-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 15px 13px;
-      border-radius: var(--radius-md);
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: background 0.24s var(--ease-smooth), border-color 0.24s var(--ease-smooth), transform 0.22s var(--ease-spring);
-      animation: rowReveal 0.36s var(--ease-smooth) both;
-    }
-    @keyframes rowReveal {
+    @keyframes rowIn {
       from { opacity: 0; transform: translate3d(0, 10px, 0); }
       to   { opacity: 1; transform: translate3d(0, 0, 0); }
     }
-    .file-row:hover { background: rgba(255,255,255,0.045); }
-    .file-row:active { transform: scale(0.985); }
-    .file-row.selected {
-      background: rgba(255,255,255,0.09);
-      border-color: rgba(56,189,248,0.42);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 14px 30px -18px rgba(56,189,248,0.65);
+    .row:hover { background: rgba(255, 255, 255, 0.045); }
+    .row:active { transform: scale(0.98); }
+    .row.selected {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(56, 189, 248, 0.38);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 28px -16px rgba(56, 189, 248, 0.55);
     }
-
-    .file-main {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      min-width: 0;
-      flex: 1;
-    }
-    .file-badge {
-      width: 46px; height: 46px;
-      border-radius: 16px;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 13px;
+    .row-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .file-ico {
+      width: 44px; height: 44px; border-radius: 15px; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 800; font-size: 13px;
       color: #fff;
-      background: linear-gradient(135deg, rgba(56,189,248,0.32), rgba(168,85,247,0.34));
-      border: 1px solid rgba(255,255,255,0.22);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35);
+      background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(168,85,247,0.32));
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
     }
-    .file-badge.cheat {
-      background: linear-gradient(135deg, rgba(236,72,153,0.34), rgba(99,102,241,0.34));
+    .row-info { min-width: 0; }
+    .row-name {
+      font-size: 15px; font-weight: 700; letter-spacing: -0.015em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .file-meta { min-width: 0; flex: 1; }
-    .file-title-line {
-      display: flex;
-      align-items: center;
-      gap: 7px;
+    .row-tag {
+      font-size: 12px; color: var(--muted); margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .file-name {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .check-pill {
+      flex-shrink: 0; padding: 7px 13px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border-soft);
+      transition: all 0.28s var(--spring);
     }
-    .file-slug {
-      font-size: 10.5px;
-      font-family: var(--font-mono);
-      color: var(--text-muted);
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(255,255,255,0.06);
-      flex-shrink: 0;
-    }
-    .file-tag {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .file-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .fav-btn {
-      width: 34px; height: 34px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--line-soft);
-      background: rgba(255,255,255,0.04);
-      color: var(--text-muted);
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: all 0.22s var(--ease-spring);
-    }
-    .fav-btn.active {
-      color: #fde047;
-      border-color: rgba(253,224,71,0.45);
-      background: rgba(253,224,71,0.12);
-    }
-    .select-pill {
-      padding: 8px 13px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--line-soft);
-      background: rgba(255,255,255,0.06);
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 700;
-      transition: all 0.25s var(--ease-spring);
-    }
-    .file-row.selected .select-pill {
+    .row.selected .check-pill {
       color: #fff;
-      background: linear-gradient(135deg, var(--sky), var(--indigo));
-      border-color: rgba(255,255,255,0.35);
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: rgba(255,255,255,0.3);
+      transform: scale(1.04);
     }
-
-    .hairline {
-      height: 1px;
-      margin: 0 13px;
+    .divider {
+      height: 1px; margin: 0 14px;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
     }
-
-    /* Skeleton */
-    .skel-row {
-      height: 70px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.09), rgba(255,255,255,0.03));
-      background-size: 200% 100%;
-      animation: shimmer 1.4s ease-in-out infinite;
-      margin-bottom: 8px;
-    }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    /* =========================================================================
-       8. RESULT BANNER & FLOATING LIQUID GLASS DOCK
-       ========================================================================= */
-    .notice-box {
-      margin-top: 16px;
-      padding: 15px 17px;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(52,211,153,0.35);
-      background: rgba(52,211,153,0.11);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      font-size: 13px;
-      line-height: 1.55;
-      display: none;
-    }
-    .notice-box.show { display: block; animation: rowReveal 0.3s var(--ease-smooth) both; }
-    .notice-box.err {
-      border-color: rgba(251,113,133,0.42);
-      background: rgba(251,113,133,0.12);
-      color: #fecdd3;
-    }
-    .notice-link {
-      display: inline-block;
-      margin-top: 6px;
-      color: #7dd3fc;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      word-break: break-all;
-    }
+    .empty { text-align: center; padding: 46px 16px; color: var(--muted); font-size: 13.5px; }
 
     .dock {
-      position: fixed;
-      left: 50%;
-      bottom: max(16px, env(safe-area-inset-bottom));
-      transform: translate3d(-50%, 0, 0);
-      z-index: 40;
-      width: calc(100% - 24px);
-      max-width: 580px;
-      padding: 10px 10px 10px 18px;
-      border-radius: var(--radius-pill);
-      background: var(--glass-dark);
-      border: 1px solid var(--line-hi);
-      backdrop-filter: blur(32px) saturate(200%);
-      -webkit-backdrop-filter: blur(32px) saturate(200%);
-      box-shadow: 0 24px 52px -14px rgba(0,0,0,0.9), inset 0 1.5px 0 rgba(255,255,255,0.32);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.48s var(--ease-spring), opacity 0.28s ease;
+      position: fixed; left: 50%; bottom: 18px;
+      transform: translateX(-50%) translateY(0); z-index: 20;
+      width: calc(100% - 28px); max-width: 520px;
+      padding: 10px 10px 10px 16px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(18, 22, 34, 0.72);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 20px 44px -12px rgba(0,0,0,0.85), inset 0 1.5px 0 rgba(255,255,255,0.28);
+      transition: transform 0.45s var(--spring), opacity 0.3s ease;
     }
     .dock.hidden {
-      transform: translate3d(-50%, 140%, 0);
-      opacity: 0;
-      pointer-events: none;
+      transform: translateX(-50%) translateY(120px);
+      opacity: 0; pointer-events: none;
     }
-    .dock-meta { min-width: 0; }
-    .dock-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .dock-text { min-width: 0; }
+    .dock-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dock-sub { font-size: 11px; color: var(--muted); }
+    .dock-btn {
+      flex-shrink: 0; border: none; border-radius: 999px; padding: 12px 20px;
+      font-size: 13.5px; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1 55%, #d946ef);
+      box-shadow: 0 10px 22px -8px rgba(99, 102, 241, 0.8), inset 0 1.5px 0 rgba(255,255,255,0.42);
+      transition: transform 0.2s var(--spring), opacity 0.2s ease;
     }
-    .dock-sub {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 1px;
-    }
-    .dock-cta {
-      flex-shrink: 0;
-      border: none;
-      border-radius: var(--radius-pill);
-      padding: 12px 21px;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-      background: linear-gradient(135deg, var(--sky), var(--indigo) 55%, var(--violet));
-      box-shadow: 0 10px 24px -8px rgba(99,102,241,0.85), inset 0 1.5px 0 rgba(255,255,255,0.45);
-      transition: transform 0.2s var(--ease-spring), opacity 0.2s ease;
-    }
-    .dock-cta:active { transform: scale(0.93); }
-    .dock-cta:disabled { opacity: 0.55; cursor: wait; }
+    .dock-btn:active { transform: scale(0.94); }
+    .dock-btn:disabled { opacity: 0.55; cursor: wait; }
 
-    /* =========================================================================
-       9. GLASS SHEET DRAWER (GIST BUILDER / FIRESTORE HELPER / DIAGNOSTICS)
-       ========================================================================= */
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(2, 4, 10, 0.65);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.26s ease;
+    .result-sheet {
+      display: none; margin-top: 16px; padding: 14px 16px; border-radius: 20px;
+      background: rgba(52, 211, 153, 0.11); border: 1px solid rgba(52, 211, 153, 0.35);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      font-size: 13px; line-height: 1.5;
+      transition: opacity 0.24s var(--smooth), transform 0.24s var(--smooth);
+      animation: rowIn 0.3s var(--smooth) both;
     }
-    .backdrop.open { opacity: 1; pointer-events: auto; }
-
-    .sheet {
-      position: fixed;
-      left: 50%; bottom: 0;
-      transform: translate3d(-50%, 100%, 0);
-      z-index: 70;
-      width: 100%;
-      max-width: 620px;
-      max-height: 86svh;
-      overflow-y: auto;
-      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-      background: rgba(11, 15, 28, 0.92);
-      border: 1px solid var(--line-mid);
-      border-bottom: none;
-      backdrop-filter: blur(36px) saturate(190%);
-      -webkit-backdrop-filter: blur(36px) saturate(190%);
-      padding: 16px 20px calc(28px + env(safe-area-inset-bottom));
-      transition: transform 0.45s var(--ease-spring);
+    .result-sheet.err {
+      background: rgba(251, 113, 133, 0.12);
+      border-color: rgba(251, 113, 133, 0.38); color: #fecdd3;
     }
-    .sheet.open { transform: translate3d(-50%, 0, 0); }
-
-    .sheet-grab {
-      width: 42px; height: 5px;
-      border-radius: var(--radius-pill);
-      background: rgba(255,255,255,0.24);
-      margin: 0 auto 14px;
+    .result-sheet.show { display: block; }
+    .result-sheet a {
+      display: inline-block; margin-top: 4px; color: #a7f3d0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all; text-decoration: underline;
     }
-    .sheet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .sheet-title { font-size: 17px; font-weight: 800; }
-
-    .field-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .field-input, .code-box {
-      width: 100%;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--line-mid);
-      background: rgba(255,255,255,0.05);
-      color: var(--text-primary);
-      font-size: 13px;
-      padding: 11px 12px;
-      outline: none;
-    }
-    .code-box {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      line-height: 1.5;
-      min-height: 92px;
-      resize: vertical;
-      margin-bottom: 12px;
-    }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .ghost-btn {
-      border: 1px solid var(--line-mid);
-      background: var(--glass-2);
-      color: #fff;
-      border-radius: var(--radius-pill);
-      padding: 9px 15px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      top: max(16px, env(safe-area-inset-top));
-      left: 50%;
-      transform: translate3d(-50%, -140%, 0);
-      z-index: 90;
-      padding: 10px 16px;
-      border-radius: var(--radius-pill);
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid var(--line-hi);
-      backdrop-filter: blur(20px);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #fff;
-      opacity: 0;
-      transition: transform 0.38s var(--ease-spring), opacity 0.25s ease;
-      pointer-events: none;
-    }
-    .toast.show { transform: translate3d(-50%, 0, 0); opacity: 1; }
   </style>
 </head>
 <body>
-  <!-- Ambient Background -->
-  <div class="bg-layer" aria-hidden="true">
-    <canvas id="dotCanvas"></canvas>
-    <div class="aurora-orb orb-1"></div>
-    <div class="aurora-orb orb-2"></div>
-    <div class="aurora-orb orb-3"></div>
+  <div class="aurora">
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="orb c"></div>
   </div>
 
-  <!-- Toast -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <!-- Main Shell -->
-  <div class="app-shell">
-    <header class="topbar fade-section">
+  <main class="container">
+    <header class="header">
       <div>
-        <div class="brand-wave">mihntruong</div>
-        <div class="brand-sub">
-          <span>Liquid Glass Vault</span>
-          <span>•</span>
-          <span id="syncMeta">Chưa đồng bộ</span>
-        </div>
+        <div class="brand-title">mihntruong</div>
+        <div class="brand-sub">Chọn file • Vượt Link4Sub • Khóa IP</div>
       </div>
-      <div class="topbar-actions">
-        <div class="status-chip" id="statusChip">
-          <span class="status-dot"></span>
-          <span id="statusLabel">Chưa vượt</span>
+      <div class="header-actions">
+        <button type="button" id="sfxBtn" class="status-pill" aria-label="Bật/tắt âm thanh">SFX On</button>
+        <div class="status-pill" id="statusPill">
+          <span class="dot"></span>
+          <span id="statusText">Chưa vượt</span>
         </div>
-        <button class="icon-btn" id="refreshBtn" type="button" title="Làm mới danh sách" aria-label="Làm mới danh sách">↻</button>
-        <button class="icon-btn" id="menuBtn" type="button" title="Tiện ích" aria-label="Tiện ích">☰</button>
       </div>
     </header>
 
-    <!-- Clean Quick Menu (không gắn route /v) -->
-    <nav class="menu-strip fade-section" id="menuStrip">
-      <button class="menu-pill active" data-view="all" type="button">Kho file <span class="menu-count" id="cntAll">0</span></button>
-      <button class="menu-pill" data-view="fav" type="button">Đã ghim <span class="menu-count" id="cntFav">0</span></button>
-      <button class="menu-pill" data-sheet="builder" type="button">Tạo dòng Gist</button>
-      <button class="menu-pill" data-sheet="firestore" type="button">Mẫu Firestore</button>
-      <button class="menu-pill" data-sheet="diag" type="button">Chẩn đoán</button>
-    </nav>
-
-    <!-- Smart Search -->
-    <div class="search-box fade-section">
-      <svg class="search-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
         <circle cx="11" cy="11" r="7"></circle>
         <path d="m20 20-3.5-3.5"></path>
       </svg>
-      <input class="search-input" id="searchInput" type="search" placeholder="Tìm thông minh: flork, ipa, mediafire, cheat, ios..." autocomplete="off" />
-      <div class="search-tools">
-        <button class="search-mini-btn" id="clearSearchBtn" type="button" style="display:none">Xóa</button>
-      </div>
+      <input id="searchInput" class="search-input" type="search" placeholder="Tìm tên file, mod, cheat, iOS, Android..." autocomplete="off" />
+      <button id="clearBtn" class="search-clear" type="button" aria-label="Xóa tìm kiếm">×</button>
     </div>
 
-    <!-- Search History -->
-    <div class="history-row fade-section" id="historyRow"></div>
+    <nav class="seg" id="segTabs">
+      <div class="seg-thumb" id="segThumb"></div>
+      <button type="button" class="active" data-cat="all" data-idx="0">Tất cả</button>
+      <button type="button" data-cat="mod" data-idx="1">Mod</button>
+      <button type="button" data-cat="cheat" data-idx="2">Cheat</button>
+    </nav>
 
-    <!-- Drag-Enabled iOS Spring 3-Tab Control -->
-    <div class="spring-seg fade-section" id="springSeg" role="tablist" aria-label="Loại file">
-      <div class="spring-thumb" id="springThumb"></div>
-      <button type="button" role="tab" aria-selected="true" class="active" data-idx="0" data-cat="all">Tất cả</button>
-      <button type="button" role="tab" aria-selected="false" data-idx="1" data-cat="mod">Mod</button>
-      <button type="button" role="tab" aria-selected="false" data-idx="2" data-cat="cheat">Cheat</button>
+    <div class="meta-bar">
+      <span id="countText">Đang tải danh sách...</span>
+      <span>IP-Lock • Cổng ẩn</span>
     </div>
 
-    <!-- Platform & Sort Toolbar -->
-    <div class="toolbar fade-section">
-      <div class="platform-group" id="platGroup">
-        <button class="plat-chip active" data-plat="all" type="button">All</button>
-        <button class="plat-chip" data-plat="ios" type="button">iOS</button>
-        <button class="plat-chip" data-plat="android" type="button">Android</button>
-        <button class="plat-chip" data-plat="direct" type="button">Direct</button>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span id="resultCount">0 mục</span>
-        <select class="sort-select" id="sortSelect" aria-label="Sắp xếp">
-          <option value="default">Mặc định</option>
-          <option value="name-asc">Tên A → Z</option>
-          <option value="name-desc">Tên Z → A</option>
-          <option value="fav-first">Ưu tiên ghim</option>
-        </select>
-      </div>
-    </div>
+    <section class="list" id="fileList"></section>
+    <div class="result-sheet" id="resultSheet"></div>
+  </main>
 
-    <!-- Frameless List -->
-    <main class="catalog fade-section" id="catalog"></main>
-
-    <!-- Gate / Ticket Output -->
-    <section class="notice-box" id="noticeBox"></section>
-  </div>
-
-  <!-- Floating Bottom Action Dock -->
   <div class="dock hidden" id="dock">
-    <div class="dock-meta">
+    <div class="dock-text">
       <div class="dock-title" id="dockTitle">Chưa chọn file</div>
-      <div class="dock-sub" id="dockSub">Khởi tạo phiên gắp IP &amp; định danh</div>
+      <div class="dock-sub" id="dockSub">Tạo phiên khóa IP &amp; vượt Link4Sub</div>
     </div>
-    <button class="dock-cta" id="dockCta" type="button">Khóa IP &amp; Vượt</button>
+    <button class="dock-btn" id="dockBtn" type="button">Vượt ngay</button>
   </div>
-
-  <!-- Drawer Backdrop & Sheet -->
-  <div class="backdrop" id="backdrop"></div>
-  <aside class="sheet" id="sheet" aria-live="polite">
-    <div class="sheet-grab"></div>
-    <div class="sheet-head">
-      <h2 class="sheet-title" id="sheetTitle">Tiện ích</h2>
-      <button class="ghost-btn" id="closeSheetBtn" type="button">Đóng</button>
-    </div>
-    <div id="sheetBody"></div>
-  </aside>
 
   <script>
-    /* =========================================================================
-       STORAGE KEYS & INITIAL STATE
-       ========================================================================= */
-    const LS_CACHE = "vault_gist_cache_v1";
-    const LS_FAV = "vault_favorites_v1";
-    const LS_HIST = "vault_search_hist_v1";
-    const SS_GATE = "vault_pending_gate_v1";
+    // ===== Droplet / Bubble Pop + Soft Chime SFX (khớp 2 clip) =====
+    const SFX = (() => {
+      let ctx = null;
+      let muted = localStorage.getItem("sfx_muted") === "1";
 
-    const DEFAULT_FALLBACK_FILES = [
-      {
-        slug: "flork-ffvn",
-        name: "Flork FFVN Cracked",
-        tag: "iOS Direct install",
-        l4sUrl: "https://link4sub.com/4w6xfhe4"
+      function ensure() {
+        if (muted) return null;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!ctx) ctx = new AC();
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
       }
-    ];
 
-    const state = {
-      files: [],
-      view: "all",       // all | fav
-      cat: "all",        // all | mod | cheat
-      plat: "all",       // all | ios | android | direct
-      sort: "default",
-      query: "",
-      selectedSlug: new URLSearchParams(location.search).get("slug") || "",
-      favorites: loadJson(LS_FAV, []),
-      history: loadJson(LS_HIST, []),
-      latencyMs: null,
-      sourceMode: "none",
-      logs: []
-    };
+      function drop({ f0 = 420, f1 = 980, dur = 0.085, gain = 0.075, type = "sine", delay = 0, bell = false }) {
+        const c = ensure();
+        if (!c) return;
+        const t = c.currentTime + delay;
+
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f0, t);
+        if (bell) {
+          osc.frequency.setValueAtTime(f0, t);
+        } else {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(80, f1), t + dur);
+        }
+
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(gain, t + Math.min(0.009, dur * 0.18));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+        osc.connect(g).connect(c.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+
+      return {
+        unlock() { ensure(); },
+        tick()   { drop({ f0: 620, f1: 1080, dur: 0.048, gain: 0.055 }); },
+        snap()   { drop({ f0: 520, f1: 1180, dur: 0.082, gain: 0.072 }); },
+        tap()    { drop({ f0: 440, f1: 880,  dur: 0.075, gain: 0.07 }); },
+        close()  { drop({ f0: 780, f1: 320,  dur: 0.085, gain: 0.065 }); },
+        launch() {
+          drop({ f0: 480, f1: 860,  dur: 0.08, gain: 0.065, delay: 0 });
+          drop({ f0: 784, f1: 784,  dur: 0.14, gain: 0.05,  delay: 0.065, bell: true });
+        },
+        ok() {
+          drop({ f0: 880,  f1: 880,  dur: 0.12, gain: 0.06, delay: 0,     bell: true });
+          drop({ f0: 1175, f1: 1175, dur: 0.22, gain: 0.065, delay: 0.08, bell: true });
+        },
+        err() {
+          drop({ f0: 360, f1: 190, dur: 0.14, gain: 0.065, type: "triangle", delay: 0 });
+          drop({ f0: 260, f1: 150, dur: 0.16, gain: 0.055, type: "triangle", delay: 0.09 });
+        },
+        isMuted() { return muted; },
+        toggle() {
+          muted = !muted;
+          localStorage.setItem("sfx_muted", muted ? "1" : "0");
+          if (!muted) { ensure(); this.snap(); }
+          else { this.close(); }
+          return muted;
+        }
+      };
+    })();
+
+    window.addEventListener("pointerdown", () => SFX.unlock(), { passive: true });
+
+    const sfxBtn = document.getElementById("sfxBtn");
+    function syncSfxBtn() {
+      sfxBtn.textContent = SFX.isMuted() ? "SFX Off" : "SFX On";
+      sfxBtn.style.opacity = SFX.isMuted() ? "0.55" : "1";
+    }
+    sfxBtn.addEventListener("click", () => { SFX.toggle(); syncSfxBtn(); });
+    syncSfxBtn();
 
     const params = new URLSearchParams(location.search);
-    const isVerified = params.get("done") === "1" || sessionStorage.getItem("l4s_ok") === "1";
+    const verified = params.get("done") === "1" || sessionStorage.getItem("l4s_ok") === "1";
     if (params.get("done") === "1") sessionStorage.setItem("l4s_ok", "1");
 
-    function loadJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch {
-        return fallback;
-      }
-    }
-    function saveJson(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-    }
-    function logEvent(msg) {
-      const ts = new Date().toLocaleTimeString("vi-VN", { hour12: false });
-      state.logs.unshift(`[${ts}]${msg}`);
-      state.logs = state.logs.slice(0, 40);
-    }
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(showToast._tm);
-      showToast._tm = setTimeout(() => t.classList.remove("show"), 2200);
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    if (verified) {
+      statusPill.classList.add("ok");
+      statusText.textContent = "Đã vượt";
     }
 
-    /* =========================================================================
-       TEXT NORMALIZATION & CLASSIFICATION
-       ========================================================================= */
-    function normalizeText(str) {
-      return String(str || "")
+    let FILES = [];
+    let activeCat = "all";
+    let query = "";
+    let selectedSlug = params.get("slug") || "";
+    let fadeTimer = null;
+
+    const CATS = ["all", "mod", "cheat"];
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const segEl = document.getElementById("segTabs");
+    const segThumb = document.getElementById("segThumb");
+    const segButtons = [...document.querySelectorAll("#segTabs button")];
+    const listEl = document.getElementById("fileList");
+    const countText = document.getElementById("countText");
+    const dock = document.getElementById("dock");
+    const dockTitle = document.getElementById("dockTitle");
+    const dockSub = document.getElementById("dockSub");
+    const dockBtn = document.getElementById("dockBtn");
+    const resultSheet = document.getElementById("resultSheet");
+
+    function normalize(str) {
+      return (str || "")
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/đ/g, "d")
-        .replace(/[^a-z0-9\s._-]/g, " ")
-        .replace(/\s+/g, " ")
         .trim();
     }
 
-    function detectCategory(file) {
-      const hay = normalizeText(`${file.slug}${file.name} ${file.tag}`); if (/(cheat\vert{}hack\vert{}script\vert{}aim\vert{}esp\vert{}bypass\vert{}inject\vert{}cfg\vert{}config)/.test(hay)) return "cheat"; return "mod"; }  function detectPlatform(file) { const hay = normalizeText(`${file.slug} ${file.name}${file.tag}`);
-      if (hay.includes("ios") || hay.includes("ipa")) return "ios";
-      if (hay.includes("android") || hay.includes("apk") || hay.includes("obb")) return "android";
-      if (hay.includes("direct")) return "direct";
-      return "other";
+    function detectType(f) {
+      const s = normalize(`${f.slug} ${f.name} ${f.tag}`);
+      if (s.includes("cheat") || s.includes("hack") || s.includes("script") || s.includes("cfg")) return "cheat";
+      return "mod";
     }
 
-    function smartMatch(file, rawQuery) {
-      const q = normalizeText(rawQuery);
-      if (!q) return true;
-      const tokens = q.split(" ").filter(Boolean);
-      const hay = normalizeText(`${file.name}${file.tag} ${file.slug}`); return tokens.every((tok) => hay.includes(tok)); }  /* ========================================================================= DOT-MATRIX CANVAS ========================================================================= */ (function initDots() { const canvas = document.getElementById("dotCanvas"); const ctx = canvas.getContext("2d"); let w = 0, h = 0, tick = 0;  function resize() { const dpr = Math.min(window.devicePixelRatio \vert{}\vert{} 1, 2); w = canvas.width = Math.floor(window.innerWidth * dpr); h = canvas.height = Math.floor(window.innerHeight * dpr); } resize(); window.addEventListener("resize", resize, { passive: true });  function draw() { tick += 0.015; ctx.clearRect(0, 0, w, h); const step = 36; for (let y = 18; y < h; y += step) { for (let x = 18; x < w; x += step) { const wave = 0.5 + 0.5 * Math.sin(x * 0.008 + y * 0.008 + tick); ctx.fillStyle = `rgba(226, 238, 255, ${0.06 + wave * 0.14})`;
-            ctx.beginPath();
-            ctx.arc(x, y, 1.15 + wave * 0.7, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-        requestAnimationFrame(draw);
-      }
-      requestAnimationFrame(draw);
-    })();
-
-    /* =========================================================================
-       RENDER ENGINE WITH FADE-IN / FADE-OUT
-       ========================================================================= */
-    const catalogEl = document.getElementById("catalog");
-    const dockEl = document.getElementById("dock");
-    const noticeBox = document.getElementById("noticeBox");
-
-    function updateStatusChip() {
-      const chip = document.getElementById("statusChip");
-      const label = document.getElementById("statusLabel");
-      if (isVerified) {
-        chip.classList.add("verified");
-        label.textContent = "Đã vượt";
-      } else {
-        chip.classList.remove("verified");
-        label.textContent = "Chưa vượt";
-      }
-    }
-
-    function getFilteredFiles() {
-      let arr = state.files.slice();
-      if (state.view === "fav") {
-        arr = arr.filter((f) => state.favorites.includes(f.slug));
-      }
-      if (state.cat !== "all") {
-        arr = arr.filter((f) => detectCategory(f) === state.cat);
-      }
-      if (state.plat !== "all") {
-        arr = arr.filter((f) => detectPlatform(f) === state.plat);
-      }
-      if (state.query.trim()) {
-        arr = arr.filter((f) => smartMatch(f, state.query));
-      }
-
-      if (state.sort === "name-asc") arr.sort((a, b) => a.name.localeCompare(b.name, "vi"));
-      if (state.sort === "name-desc") arr.sort((a, b) => b.name.localeCompare(a.name, "vi"));
-      if (state.sort === "fav-first") {
-        arr.sort((a, b) => (state.favorites.includes(b.slug) ? 1 : 0) - (state.favorites.includes(a.slug) ? 1 : 0));
-      }
-      return arr;
-    }
-
-    function renderCounts() {
-      document.getElementById("cntAll").textContent = String(state.files.length);
-      document.getElementById("cntFav").textContent = String(state.favorites.length);
-    }
-
-    function renderHistory() {
-      const row = document.getElementById("historyRow");
-      if (!state.history.length) {
-        row.innerHTML = "";
-        return;
-      }
-      row.innerHTML = state.history.slice(0, 5).map((term) =>
-        `<button class="history-chip" data-term="${escapeAttr(term)}" type="button">${escapeHtml(term)}</button>` ).join(""); }  function renderCatalog(animateFade = false) { const run = () => { renderCounts(); const items = getFilteredFiles(); document.getElementById("resultCount").textContent = `${items.length} mục`;
-
-        if (!items.length) {
-          catalogEl.innerHTML = `<div style="text-align:center;padding:44px 14px;color:var(--text-muted);font-size:13.5px">Không có file khớp bộ lọc hiện tại.</div>`;
-        } else {
-          catalogEl.innerHTML = items.map((f, idx) => {
-            const cat = detectCategory(f);
-            const isSel = f.slug === state.selectedSlug;
-            const isFav = state.favorites.includes(f.slug);
-            return `
-              <div class="file-row ${isSel ? "selected" : ""}" data-slug="${escapeAttr(f.slug)}" style="animation-delay:${Math.min(idx * 0.03, 0.24)}s">
-                <div class="file-main">
-                  <div class="file-badge ${cat}">${cat === "cheat" ? "CH" : "MD"}</div>
-                  <div class="file-meta">
-                    <div class="file-title-line">
-                      <span class="file-name">${escapeHtml(f.name)}</span>
-                      <span class="file-slug">${escapeHtml(f.slug)}</span>
-                    </div>
-                    <div class="file-tag">${escapeHtml(f.tag || "Vault item")}</div>
-                  </div>
-                </div>
-                <div class="file-actions">
-                  <button class="fav-btn ${isFav ? "active" : ""}" data-fav="${escapeAttr(f.slug)}" type="button" title="Ghim" aria-label="Ghim">★</button>
-                  <span class="select-pill">${isSel ? "Đã chọn" : "Chọn"}</span>
-                </div>
-              </div>
-              ${idx < items.length - 1 ? '<div class="hairline"></div>' : ""}
-            `;
-          }).join("");
-        }
-
-        const sel = state.files.find((f) => f.slug === state.selectedSlug);
-        if (!sel) {
-          dockEl.classList.add("hidden");
-        } else {
-          dockEl.classList.remove("hidden");
-          document.getElementById("dockTitle").textContent = sel.name;
-          document.getElementById("dockSub").textContent = isVerified
-            ? "Đã vượt • Sẵn sàng xác thực tại /v"
-            : "Tạo phiên khóa IP rồi vượt Link4Sub";
-          document.getElementById("dockCta").textContent = isVerified ? "Vào trang đích" : "Khóa IP & Vượt";
-        }
-      };
-
-      if (!animateFade) {
-        run();
-        return;
-      }
-      catalogEl.classList.add("is-leaving");
-      setTimeout(() => {
-        run();
-        catalogEl.classList.remove("is-leaving");
-        catalogEl.classList.add("is-entering");
-        requestAnimationFrame(() => catalogEl.classList.remove("is-entering"));
-      }, 150);
-    }
-
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
-    }
-    function escapeAttr(s) {
-      return escapeHtml(s).replace(/`/g, "&#96;");
-    }
-
-    /* =========================================================================
-       DRAG-ENABLED IOS SPRING 3-TAB CONTROL
-       ========================================================================= */
-    const springSeg = document.getElementById("springSeg");
-    const springThumb = document.getElementById("springThumb");
-    const segButtons = Array.from(springSeg.querySelectorAll("button"));
-    const CATS = ["all", "mod", "cheat"];
-
-    function applyTab(idx) {
-      const clamped = Math.max(0, Math.min(2, idx));
-      segButtons.forEach((b, i) => {
-        const active = i === clamped;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", String(active));
+    function getFiltered() {
+      const q = normalize(query);
+      return FILES.filter((f) => {
+        if (activeCat !== "all" && detectType(f) !== activeCat) return false;
+        if (!q) return true;
+        return normalize(`${f.name} ${f.tag} ${f.slug}`).includes(q);
       });
-      springThumb.classList.remove("is-dragging");
-      springThumb.style.transform = `translate3d(${clamped * 100}%, 0, 0)`;
-      state.cat = CATS[clamped];
-      renderCatalog(true);
     }
 
-    let dragState = { active: false, pointerId: null, startX: 0, baseIdx: 0, deltaX: 0 };
+    function render() {
+      const items = getFiltered();
+      countText.textContent = `${items.length} file khả dụng`;
+      listEl.innerHTML = "";
 
-    springSeg.addEventListener("pointerdown", (e) => {
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty">Không tìm thấy file phù hợp.</div>`;
+      } else {
+        items.forEach((f, i) => {
+          const isSel = f.slug === selectedSlug;
+          const badgeTxt = detectType(f) === "cheat" ? "CH" : "MD";
+          const row = document.createElement("div");
+          row.className = "row" + (isSel ? " selected" : "");
+          row.style.animationDelay = `${Math.min(i * 0.035, 0.25)}s`;
+          row.innerHTML = `
+            <div class="row-left">
+              <div class="file-ico">${badgeTxt}</div>
+              <div class="row-info">
+                <div class="row-name">${f.name}</div>
+                <div class="row-tag">${f.tag || f.slug}</div>
+              </div>
+            </div>
+            <div class="check-pill">${isSel ? "Đã chọn" : "Chọn"}</div>
+          `;
+          row.onclick = () => {
+            const wasSel = f.slug === selectedSlug;
+            selectedSlug = wasSel ? "" : f.slug;
+            wasSel ? SFX.close() : SFX.tap();
+            resultSheet.className = "result-sheet";
+            render();
+          };
+          listEl.appendChild(row);
+
+          if (i < items.length - 1) {
+            const div = document.createElement("div");
+            div.className = "divider";
+            listEl.appendChild(div);
+          }
+        });
+      }
+
+      const selFile = FILES.find((f) => f.slug === selectedSlug);
+      if (!selFile) {
+        dock.classList.add("hidden");
+      } else {
+        dock.classList.remove("hidden");
+        dockTitle.textContent = selFile.name;
+        dockSub.textContent = "Khóa IP & vượt Link4Sub qua cổng ẩn";
+        dockBtn.textContent = "Vượt ngay";
+      }
+    }
+
+    function syncThumb(idx, animate = true) {
+      const clamped = Math.max(0, Math.min(2, idx));
+      const tabW = segEl.clientWidth / 3;
+      segThumb.classList.toggle("dragging", !animate);
+      segThumb.style.transform = `translate3d(${clamped * tabW}px, 0, 0)`;
+    }
+
+    function setTab(idx, playSound = true) {
+      const clamped = Math.max(0, Math.min(2, idx));
+      const changed = CATS[clamped] !== activeCat;
+      segButtons.forEach((b, i) => b.classList.toggle("active", i === clamped));
+      syncThumb(clamped, true);
+      activeCat = CATS[clamped];
+      if (playSound && changed) SFX.snap();
+
+      clearTimeout(fadeTimer);
+      listEl.classList.add("is-fading");
+      fadeTimer = setTimeout(() => {
+        render();
+        requestAnimationFrame(() => listEl.classList.remove("is-fading"));
+      }, 130);
+    }
+
+    let dragging = false, moved = false, startX = 0, baseIdx = 0, curDelta = 0, activePointerId = null, lastTickIdx = 0;
+
+    segButtons.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        if (moved) return;
+        e.preventDefault();
+        setTab(Number(btn.dataset.idx));
+      });
+    });
+
+    segEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
       const btn = e.target.closest("button");
-      dragState.active = true;
-      dragState.pointerId = e.pointerId;
-      dragState.startX = e.clientX;
-      dragState.baseIdx = btn ? Number(btn.dataset.idx) : CATS.indexOf(state.cat);
-      dragState.deltaX = 0;
-      springSeg.setPointerCapture(e.pointerId);
-      springThumb.classList.add("is-dragging");
+      baseIdx = btn ? Number(btn.dataset.idx) : CATS.indexOf(activeCat);
+      lastTickIdx = baseIdx;
+      dragging = true; moved = false; curDelta = 0;
+      startX = e.clientX; activePointerId = e.pointerId;
     });
 
-    springSeg.addEventListener("pointermove", (e) => {
-      if (!dragState.active || e.pointerId !== dragState.pointerId) return;
-      const tabW = (springSeg.clientWidth - 8) / 3;
-      dragState.deltaX = e.clientX - dragState.startX;
-      const rawPx = dragState.baseIdx * tabW + dragState.deltaX;
-      const clampedPx = Math.max(0, Math.min(tabW * 2, rawPx));
-      springThumb.style.transform = `translate3d(${clampedPx}px, 0, 0) scale(1.04)`;
+    segEl.addEventListener("pointermove", (e) => {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      curDelta = e.clientX - startX;
+      if (!moved && Math.abs(curDelta) > 8) {
+        moved = true;
+        segEl.setPointerCapture?.(e.pointerId);
+        segThumb.classList.add("dragging");
+      }
+      if (!moved) return;
+      const tabW = segEl.clientWidth / 3;
+      const clampedPx = Math.max(0, Math.min(tabW * 2, baseIdx * tabW + curDelta));
+      segThumb.style.transform = `translate3d(${clampedPx}px, 0, 0) scale(1.03)`;
+      const approxIdx = Math.round(clampedPx / tabW);
+      if (approxIdx !== lastTickIdx) {
+        lastTickIdx = approxIdx;
+        SFX.tick();
+      }
     });
 
-    function finishDrag(e) {
-      if (!dragState.active || e.pointerId !== dragState.pointerId) return;
-      const tabW = (springSeg.clientWidth - 8) / 3;
-      const movedEnough = Math.abs(dragState.deltaX) > 14;
-      const targetIdx = movedEnough
-        ? Math.round((dragState.baseIdx * tabW + dragState.deltaX) / tabW)
-        : dragState.baseIdx;
-      dragState.active = false;
-      applyTab(targetIdx);
-    }
-    springSeg.addEventListener("pointerup", finishDrag);
-    springSeg.addEventListener("pointercancel", finishDrag);
-
-    /* =========================================================================
-       DATA LOADING (GIST VIA /api/list + CACHE + FALLBACK)
-       ========================================================================= */
-    async function loadCatalog(force = false) {
-      if (!force) {
-        const cached = loadJson(LS_CACHE, null);
-        if (cached && Array.isArray(cached.files) && cached.files.length) {
-          state.files = cached.files;
-          state.sourceMode = "cache";
-          renderCatalog(false);
-        }
+    function finishPointer(e) {
+      if (!dragging || e.pointerId !== activePointerId) return;
+      const wasMoved = moved;
+      const tabW = segEl.clientWidth / 3 || 1;
+      const nextIdx = wasMoved ? Math.round((baseIdx * tabW + curDelta) / tabW) : baseIdx;
+      dragging = false; activePointerId = null; curDelta = 0;
+      if (segEl.hasPointerCapture?.(e.pointerId)) segEl.releasePointerCapture(e.pointerId);
+      if (wasMoved) {
+        setTab(nextIdx);
+        setTimeout(() => { moved = false; }, 0);
+      } else {
+        moved = false;
       }
-
-      if (!state.files.length) {
-        catalogEl.innerHTML = `<div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div>`;
-      }
-
-      const t0 = performance.now();
-      try {
-        const res = await fetch(`/api/list?_=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const list = Array.isArray(data.files) ? data.files : [];
-        state.files = list.length ? list : DEFAULT_FALLBACK_FILES;
-        state.latencyMs = Math.round(performance.now() - t0);
-        state.sourceMode = list.length ? "gist-api" : "fallback";
-        saveJson(LS_CACHE, { files: state.files, savedAt: Date.now() });
-        document.getElementById("syncMeta").textContent = `Live • ${state.latencyMs}ms`;
-        logEvent(`Loaded ${state.files.length} files (${state.sourceMode}, ${state.latencyMs}ms)`);
-      } catch (err) {
-        if (!state.files.length) state.files = DEFAULT_FALLBACK_FILES;
-        state.sourceMode = "offline-fallback";
-        document.getElementById("syncMeta").textContent = "Cache/Fallback";
-        logEvent(`List fallback: ${err.message}`);
-      }
-      renderCatalog(true);
     }
 
-    /* =========================================================================
-       GATE START FLOW (GẮP IP & ĐỊNH DANH -> LINK4SUB -> /v)
-       ========================================================================= */
-    async function handleDockAction() {
-      const sel = state.files.find((f) => f.slug === state.selectedSlug);
-      if (!sel) return;
+    segEl.addEventListener("pointerup", finishPointer);
+    segEl.addEventListener("pointercancel", finishPointer);
+    window.addEventListener("resize", () => syncThumb(CATS.indexOf(activeCat), false));
 
-      const cta = document.getElementById("dockCta");
-      cta.disabled = true;
-      cta.textContent = "Đang khóa IP...";
+    searchInput.addEventListener("input", (e) => {
+      query = e.target.value;
+      clearBtn.classList.toggle("show", query.length > 0);
+      render();
+    });
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      query = "";
+      clearBtn.classList.remove("show");
+      SFX.close();
+      searchInput.focus();
+      render();
+    });
 
+    dockBtn.addEventListener("click", async () => {
+      const selFile = FILES.find((f) => f.slug === selectedSlug);
+      if (!selFile) return;
+
+      SFX.launch();
+      dockBtn.disabled = true;
+      dockBtn.textContent = "Đang khóa IP...";
       try {
         const res = await fetch("/api/gate-start", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ slug: sel.slug })
+          body: JSON.stringify({ slug: selFile.slug })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Không tạo được phiên cổng");
+        if (!res.ok) throw new Error(data.error || "Không tạo được phiên");
 
-        sessionStorage.setItem(SS_GATE, JSON.stringify({
-          slug: sel.slug,
-          sid: data.sid,
-          gateUrl: data.gateUrl,
-          createdAt: Date.now()
-        }));
-        logEvent(`gate-start ok for ${sel.slug} (sid=${String(data.sid || "").slice(0, 8)}...)`);
-
-        if (isVerified && data.gateUrl) {
-          location.href = data.gateUrl;
-          return;
-        }
-
-        const l4s = sel.l4sUrl || "";
-        if (l4s) {
-          showToast("Đã khóa IP • Đang chuyển Link4Sub");
-          location.href = l4s;
-        } else {
-          noticeBox.className = "notice-box show";
-          noticeBox.innerHTML = `Đã tạo phiên khóa IP cho <b>${escapeHtml(sel.name)}</b>:<br><a class="notice-link" href="${escapeAttr(data.gateUrl)}">${escapeHtml(data.gateUrl)}</a>`;
-        }
+        SFX.ok();
+        sessionStorage.setItem("pending_gate_url", data.gateUrl);
+        const target = selFile.l4sUrl
+          ? `${selFile.l4sUrl}${selFile.l4sUrl.includes("?") ? "&" : "?"}redirect=${encodeURIComponent(data.gateUrl)}`
+          : data.gateUrl;
+        setTimeout(() => { location.href = target; }, 160);
       } catch (err) {
-        noticeBox.className = "notice-box err show";
-        noticeBox.textContent = err.message || "Lỗi khởi tạo phiên.";
-        logEvent(`gate-start error: ${err.message}`);
+        SFX.err();
+        resultSheet.className = "result-sheet err show";
+        resultSheet.textContent = err.message || "Lỗi kết nối server.";
       } finally {
-        cta.disabled = false;
-        cta.textContent = isVerified ? "Vào trang đích" : "Khóa IP & Vượt";
+        dockBtn.disabled = false;
+        dockBtn.textContent = "Vượt ngay";
       }
+    });
+
+    async function loadFiles() {
+      try {
+        const res = await fetch("/api/list");
+        const data = await res.json();
+        FILES = Array.isArray(data.files) ? data.files : [];
+      } catch {
+        FILES = [];
+      }
+      render();
     }
 
-    /* =========================================================================
-       DRAWER SHEETS (GIST BUILDER / FIRESTORE / DIAGNOSTICS)
-       ========================================================================= */
-    const backdrop = document.getElementById("backdrop");
-    const sheet = document.getElementById("sheet");
-    const sheetTitle = document.getElementById("sheetTitle");
-    const sheetBody = document.getElementById("sheetBody");
-
-    function openSheet(mode) {
-      if (mode === "builder") {
-        sheetTitle.textContent = "Tạo dòng Gist (files.txt)";
-        sheetBody.innerHTML = `
-          <div class="field-grid">
-            <input class="field-input" id="gbSlug" placeholder="slug (vd: flork-ffvn)" />
-            <input class="field-input" id="gbName" placeholder="Tên file (vd: Flork FFVN Cracked)" />
-            <input class="field-input" id="gbTag" placeholder="Loại (vd: iOS Direct install)" />
-            <input class="field-input" id="gbL4s" placeholder="Link4Sub URL" />
-          </div>
-          <textarea class="code-box" id="gbOut" readonly>flork-ffvn | Flork FFVN Cracked | iOS Direct install | https://link4sub.com/4w6xfhe4</textarea>
-          <div class="btn-row">
-            <button class="ghost-btn" id="gbCopy" type="button">Copy dòng Gist</button>
-          </div>
-        `;
-        const syncLine = () => {
-          const slug = (document.getElementById("gbSlug").value || "flork-ffvn").trim();
-          const name = (document.getElementById("gbName").value || "Flork FFVN Cracked").trim();
-          const tag = (document.getElementById("gbTag").value || "iOS Direct install").trim();
-          const l4s = (document.getElementById("gbL4s").value || "https://link4sub.com/4w6xfhe4").trim();
-          document.getElementById("gbOut").value = `${slug} | ${name} | ${tag} | ${l4s}`;
-        };
-        ["gbSlug","gbName","gbTag","gbL4s"].forEach((id) => document.getElementById(id).addEventListener("input", syncLine));
-        document.getElementById("gbCopy").onclick = () => {
-          navigator.clipboard?.writeText(document.getElementById("gbOut").value);
-          showToast("Đã copy dòng Gist");
-        };
-      } else if (mode === "firestore") {
-        const slug = state.selectedSlug || "flork-ffvn";
-        sheetTitle.textContent =
+    loadFiles();
+  </script>
+</body>
+</html>
