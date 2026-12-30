@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>mihntruong • Mod & Cheat Vault</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100svh;
+      background: #04040a;
+      color: #f5f7ff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px 14px; overflow-x: hidden;
+    }
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; opacity: .55;
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    .orb.a { width: 340px; height: 340px; top: -90px; left: -80px; background: #0ea5e9; }
+    .orb.b { width: 330px; height: 330px; bottom: -90px; right: -80px; background: #a855f7; animation-delay: -6s; }
+    @keyframes drift { to { transform: translate3d(28px, -24px, 0) scale(1.08); } }
+
+    .wrap {
+      position: relative; z-index: 1; width: 100%; max-width: 460px;
+      border-radius: 30px; padding: 22px 18px;
+      background: linear-gradient(155deg, rgba(255,255,255,.12), rgba(255,255,255,.035));
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 28px 60px -18px rgba(0,0,0,.85), inset 0 1.5px 0 rgba(255,255,255,.3);
+    }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .title { font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+    .sub { font-size: 12px; color: rgba(215,223,245,.68); margin-top: 2px; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+      background: rgba(56,189,248,.14); border: 1px solid rgba(56,189,248,.35); color: #bae6fd;
+    }
+
+    .list { display: grid; gap: 10px; margin-top: 12px; }
+    .item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px; border-radius: 20px;
+      background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.1);
+      transition: transform .18s ease, border-color .2s ease;
+    }
+    .item:active { transform: scale(.98); }
+    .item.selected { border-color: rgba(168,85,247,.7); background: rgba(168,85,247,.12); }
+    .name { font-size: 14px; font-weight: 700; }
+    .meta { font-size: 11.5px; color: rgba(215,223,245,.65); margin-top: 2px; }
+    .pick {
+      padding: 8px 12px; border-radius: 13px; border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.1); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .action {
+      width: 100%; margin-top: 14px; padding: 14px; border: none; border-radius: 18px;
+      font-size: 14px; font-weight: 800; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1 55%, #d946ef);
+      box-shadow: 0 12px 26px -10px rgba(99,102,241,.75), inset 0 1.5px 0 rgba(255,255,255,.4);
+    }
+    .action:disabled { opacity: .45; cursor: not-allowed; }
+
+    .box {
+      display: none; margin-top: 12px; padding: 13px; border-radius: 18px;
+      background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.35); font-size: 12.5px;
+    }
+    .box.show { display: block; }
+    .box a { color: #a7f3d0; word-break: break-all; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <div class="orb a"></div><div class="orb b"></div>
+  <main class="wrap">
+    <div class="top">
+      <div>
+        <div class="title">mihntruong Vault</div>
+        <div class="sub">Chọn file • Vượt Link4Sub • Link khóa theo IP</div>
+      </div>
+      <span class="pill" id="statusPill">Chưa vượt</span>
+    </div>
+
+    <div class="list" id="fileList"></div>
+
+    <button class="action" id="mainBtn" disabled>Chọn 1 file để tiếp tục</button>
+    <div class="box" id="outBox"></div>
+  </main>
+
+  <script>
+    // Danh sách file mod/cheat của bạn (slug phải khớp với Firestore gated_files)
+    const FILES = [
+      { slug: "mod-v1", name: "Mod Pack V1", tag: "Android • 48MB" },
+      { slug: "cheat-lite", name: "Cheat Lite", tag: "iOS/Droid • 19MB" },
+      { slug: "config-vip", name: "Config VIP", tag: "30d TTL • 4MB" }
+    ];
+
+    // Thay URL Link4Sub của bạn (trỏ về chính trang này kèm ?slug=...&done=1)
+    const LINK4SUB_BASE = "https://link4sub.com/YOUR_CODE?url=";
+
+    const params = new URLSearchParams(location.search);
+    let selectedSlug = params.get("slug") || "";
+    const verified = params.get("done") === "1" || sessionStorage.getItem("l4s_ok") === "1";
+    if (params.get("done") === "1") sessionStorage.setItem("l4s_ok", "1");
+
+    const pill = document.getElementById("statusPill");
+    const mainBtn = document.getElementById("mainBtn");
+    const outBox = document.getElementById("outBox");
+    const listEl = document.getElementById("fileList");
+
+    if (verified) {
+      pill.textContent = "Đã vượt";
+      pill.style.color = "#a7f3d0";
+      pill.style.borderColor = "rgba(52,211,153,.45)";
+    }
+
+    function render() {
+      listEl.innerHTML = "";
+      FILES.forEach(f => {
+        const div = document.createElement("div");
+        div.className = "item" + (f.slug === selectedSlug ? " selected" : "");
+        div.innerHTML = `
+          <div><div class="name">${f.name}</div><div class="meta">${f.tag}</div></div>
+          <button class="pick" type="button">${f.slug === selectedSlug ? "Đã chọn" : "Chọn"}</button>
+        `;
+        div.querySelector("button").onclick = () => {
+          selectedSlug = f.slug;
+          render();
+        };
+        listEl.appendChild(div);
+      });
+
+      mainBtn.disabled = !selectedSlug;
+      if (!selectedSlug) return (mainBtn.textContent = "Chọn 1 file để tiếp tục");
+      mainBtn.textContent = verified ? "Nhận link tải (Khóa IP của bạn)" : "Vượt Link4Sub để mở tải";
+    }
+
+    mainBtn.onclick = async () => {
+      if (!selectedSlug) return;
+      if (!verified) {
+        const returnUrl = encodeURIComponent(`${location.origin}/?slug=${selectedSlug}&done=1`);
+        location.href = LINK4SUB_BASE + returnUrl;
+        return;
+      }
+      mainBtn.disabled = true;
+      mainBtn.textContent = "Đang cấp link...";
+      const res = await fetch("/api/issue", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: selectedSlug, fromGate: true })
+      });
+      const data = await res.json();
+      outBox.className = "box show";
+      if (!res.ok) {
+        outBox.textContent = data.error || "Lỗi cấp link";
+        mainBtn.disabled = false;
+        mainBtn.textContent = "Thử lại";
+        return;
+      }
+      outBox.innerHTML = `Link chỉ mở được trên IP hiện tại (5 phút):<br><a href="${data.downloadUrl}">${data.downloadUrl}</a>`;
+      mainBtn.disabled = false;
+      mainBtn.textContent = "Cấp lại link mới";
+    };
+
+    render();
+  </script>
+</body>
+</html>
