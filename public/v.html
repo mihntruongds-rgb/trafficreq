@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Xác thực • mihntruong</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root { --spring: cubic-bezier(0.32, 1.52, 0.58, 1); }
+    body {
+      min-height: 100svh; display: grid; place-items: center; padding: 20px;
+      background: radial-gradient(circle at 20% 15%, rgba(56,189,248,.22), transparent 45%),
+                  radial-gradient(circle at 85% 85%, rgba(168,85,247,.2), transparent 45%), #03040a;
+      color: #f5f7ff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    }
+    .card {
+      width: 100%; max-width: 420px; padding: 24px; border-radius: 26px;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      animation: cardIn .55s var(--spring) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.94); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .tag {
+      display: inline-block; padding: 5px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
+      background: rgba(56,189,248,.16); color: #7dd3fc;
+    }
+    h1 { font-size: 21px; margin-top: 12px; letter-spacing: -.02em; }
+    p { font-size: 13.5px; color: rgba(226,234,252,.75); margin-top: 6px; line-height: 1.5; }
+    .err { color: #fda4af; }
+    .btn {
+      margin-top: 16px; width: 100%; border: none; border-radius: 16px; padding: 13px 16px;
+      font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;
+      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+      display: none; transition: transform .3s var(--spring);
+    }
+    .btn:active { transform: scale(.94); }
+    .hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="tag" id="tag">ĐANG XÁC THỰC</div>
+    <h1 id="title">Kiểm tra phiên vượt link</h1>
+    <p id="sub">Đang khớp IP, thiết bị và file bạn đã chọn...</p>
+    <input id="hp" class="hp" type="text" tabindex="-1" autocomplete="off" />
+    <button class="btn" id="backBtn" type="button">Quay lại chọn file</button>
+  </div>
+
+  <script>
+    const qp = new URLSearchParams(location.search);
+    const cookies = Object.fromEntries(
+      document.cookie.split(";").map(s => {
+        const i = s.indexOf("=");
+        if (i < 0) return ["", ""];
+        return [s.slice(0, i).trim(), decodeURIComponent(s.slice(i + 1).trim())];
+      }).filter(x => x[0])
+    );
+
+    const tag = document.getElementById("tag");
+    const title = document.getElementById("title");
+    const sub = document.getElementById("sub");
+    const backBtn = document.getElementById("backBtn");
+    const hp = document.getElementById("hp");
+
+    backBtn.onclick = () => { location.href = "/"; };
+
+    function showErr(msg) {
+      tag.textContent = "TỪ CHỐI";
+      title.textContent = "Không xác thực được";
+      sub.className = "err";
+      sub.textContent = msg;
+      backBtn.style.display = "block";
+    }
+
+    const sid  = qp.get("sid")  || sessionStorage.getItem("pending_sid")  || cookies.l4s_sid  || "";
+    const slug = qp.get("slug") || sessionStorage.getItem("pending_slug") || cookies.l4s_slug || "";
+    const exp  = Number(qp.get("exp") || sessionStorage.getItem("pending_exp") || cookies.l4s_exp || 0);
+    const sig  = qp.get("sig")  || sessionStorage.getItem("pending_sig")  || cookies.l4s_sig  || "";
+    const startedAt = Number(sessionStorage.getItem("pending_started_at") || cookies.l4s_start || 0);
+
+    (async () => {
+      if (!sid || !slug || !exp || !sig) {
+        return showErr("Thiếu dữ liệu phiên. Hãy quay lại chọn file và bấm Vượt ngay.");
+      }
+
+      const elapsedMs = startedAt > 0 ? Date.now() - startedAt : 10000;
+
+      try {
+        const res = await fetch("/api/gate-verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sid,
+            slug,
+            exp,
+            sig,
+            honeypot: hp.value || "",
+            elapsedMs,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) return showErr(data.error || "Phiên không hợp lệ.");
+
+        sessionStorage.removeItem("pending_sid");
+        sessionStorage.removeItem("pending_slug");
+        sessionStorage.removeItem("pending_exp");
+        sessionStorage.removeItem("pending_sig");
+        sessionStorage.removeItem("pending_started_at");
+        ["l4s_sid", "l4s_slug", "l4s_exp", "l4s_sig", "l4s_start"].forEach((k) => {
+          document.cookie = `${k}=; Max-Age=0; Path=/; SameSite=Lax`;
+        });
+
+        tag.textContent = "THÀNH CÔNG";
+        title.textContent = "Đang mở trang tải...";
+        sub.textContent = "Đã xác thực đúng file và thiết bị.";
+        location.href = data.downloadPageUrl || data.downloadUrl;
+      } catch {
+        showErr("Lỗi kết nối máy chủ khi xác thực.");
+      }
+    })();
+  </script>
+</body>
+</html>
