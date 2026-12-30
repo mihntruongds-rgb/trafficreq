@@ -19,24 +19,18 @@
       backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
       animation: cardIn .55s var(--spring) both;
     }
-    @keyframes cardIn {
-      from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.94); }
-      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-    }
-    .tag {
-      display: inline-block; padding: 5px 11px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 700;
-      background: rgba(56,189,248,.16); color: #7dd3fc;
-    }
+    @keyframes cardIn { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.94); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+    .tag { display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(56,189,248,.16); color: #7dd3fc; }
     h1 { font-size: 21px; margin-top: 12px; letter-spacing: -.02em; }
-    p { font-size: 13.5px; color: rgba(226,234,252,.75); margin-top: 6px; line-height: 1.5; }
+    p { font-size: 13.5px; color: rgba(226,234,252,.75); margin-top: 6px; line-height: 1.5; word-break: break-word; }
     .err { color: #fda4af; }
     .btn {
-      margin-top: 16px; width: 100%; border: none; border-radius: 16px; padding: 13px 16px;
+      margin-top: 14px; width: 100%; border: none; border-radius: 16px; padding: 13px 16px;
       font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;
       background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
       display: none; transition: transform .3s var(--spring);
     }
+    .btn.primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: transparent; }
     .btn:active { transform: scale(.94); }
     .hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
   </style>
@@ -47,6 +41,7 @@
     <h1 id="title">Kiểm tra phiên vượt link</h1>
     <p id="sub">Đang khớp IP, thiết bị và file bạn đã chọn...</p>
     <input id="hp" class="hp" type="text" tabindex="-1" autocomplete="off" />
+    <button class="btn primary" id="retryBtn" type="button">Thử xác thực lại</button>
     <button class="btn" id="backBtn" type="button">Quay lại chọn file</button>
   </div>
 
@@ -55,8 +50,7 @@
     const cookies = Object.fromEntries(
       document.cookie.split(";").map(s => {
         const i = s.indexOf("=");
-        if (i < 0) return ["", ""];
-        return [s.slice(0, i).trim(), decodeURIComponent(s.slice(i + 1).trim())];
+        return i < 0 ? ["", ""] : [s.slice(0, i).trim(), decodeURIComponent(s.slice(i + 1).trim())];
       }).filter(x => x[0])
     );
 
@@ -64,64 +58,91 @@
     const title = document.getElementById("title");
     const sub = document.getElementById("sub");
     const backBtn = document.getElementById("backBtn");
+    const retryBtn = document.getElementById("retryBtn");
     const hp = document.getElementById("hp");
 
     backBtn.onclick = () => { location.href = "/"; };
 
-    function showErr(msg) {
+    function showErr(msg, canRetry = true) {
       tag.textContent = "TỪ CHỐI";
       title.textContent = "Không xác thực được";
       sub.className = "err";
       sub.textContent = msg;
+      retryBtn.style.display = canRetry ? "block" : "none";
       backBtn.style.display = "block";
     }
 
-    const sid  = qp.get("sid")  || sessionStorage.getItem("pending_sid")  || cookies.l4s_sid  || "";
+    const sid = qp.get("sid") || sessionStorage.getItem("pending_sid") || cookies.l4s_sid || "";
     const slug = qp.get("slug") || sessionStorage.getItem("pending_slug") || cookies.l4s_slug || "";
-    const exp  = Number(qp.get("exp") || sessionStorage.getItem("pending_exp") || cookies.l4s_exp || 0);
-    const sig  = qp.get("sig")  || sessionStorage.getItem("pending_sig")  || cookies.l4s_sig  || "";
+    const exp = Number(qp.get("exp") || sessionStorage.getItem("pending_exp") || cookies.l4s_exp || 0);
+    const sig = qp.get("sig") || sessionStorage.getItem("pending_sig") || cookies.l4s_sig || "";
     const startedAt = Number(sessionStorage.getItem("pending_started_at") || cookies.l4s_start || 0);
 
-    (async () => {
-      if (!sid || !slug || !exp || !sig) {
-        return showErr("Thiếu dữ liệu phiên. Hãy quay lại chọn file và bấm Vượt ngay.");
-      }
-
-      const elapsedMs = startedAt > 0 ? Date.now() - startedAt : 10000;
-
+    async function postVerify() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
       try {
         const res = await fetch("/api/gate-verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          signal: controller.signal,
           body: JSON.stringify({
             sid,
             slug,
             exp,
             sig,
             honeypot: hp.value || "",
-            elapsedMs,
-          }),
+            elapsedMs: startedAt > 0 ? Math.max(0, Date.now() - startedAt) : 10000
+          })
         });
-        const data = await res.json();
-        if (!res.ok) return showErr(data.error || "Phiên không hợp lệ.");
-
-        sessionStorage.removeItem("pending_sid");
-        sessionStorage.removeItem("pending_slug");
-        sessionStorage.removeItem("pending_exp");
-        sessionStorage.removeItem("pending_sig");
-        sessionStorage.removeItem("pending_started_at");
-        ["l4s_sid", "l4s_slug", "l4s_exp", "l4s_sig", "l4s_start"].forEach((k) => {
-          document.cookie = `${k}=; Max-Age=0; Path=/; SameSite=Lax`;
-        });
-
-        tag.textContent = "THÀNH CÔNG";
-        title.textContent = "Đang mở trang tải...";
-        sub.textContent = "Đã xác thực đúng file và thiết bị.";
-        location.href = data.downloadPageUrl || data.downloadUrl;
-      } catch {
-        showErr("Lỗi kết nối máy chủ khi xác thực.");
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch {}
+        return { ok: res.ok, status: res.status, data, raw };
+      } finally {
+        clearTimeout(timer);
       }
-    })();
+    }
+
+    async function runVerify(isRetry = false) {
+      if (!sid || !slug || !exp || !sig) {
+        return showErr("Thiếu dữ liệu phiên. Hãy quay lại chọn file và bấm Vượt ngay.", false);
+      }
+      tag.textContent = isRetry ? "ĐANG THỬ LẠI" : "ĐANG XÁC THỰC";
+      title.textContent = "Kiểm tra phiên vượt link";
+      sub.className = "";
+      sub.textContent = "Đang khớp IP, thiết bị và file bạn đã chọn...";
+      retryBtn.style.display = "none";
+      backBtn.style.display = "none";
+
+      let out = await postVerify().catch(async () => {
+        await new Promise(r => setTimeout(r, 450));
+        return postVerify();
+      }).catch(err => ({
+        ok: false,
+        status: 0,
+        data: { error: err?.name === "AbortError" ? "Hết thời gian chờ máy chủ (12s)." : (err?.message || "Mạng bị ngắt khi gọi /api/gate-verify.") }
+      }));
+
+      if (!out.ok) {
+        const detail = out.data?.error || (out.raw ? out.raw.slice(0, 140) : "Phiên không hợp lệ.");
+        return showErr(out.status ? `HTTP ${out.status}: ${detail}` : detail, true);
+      }
+
+      ["pending_sid", "pending_slug", "pending_exp", "pending_sig", "pending_started_at"].forEach(k => sessionStorage.removeItem(k));
+      ["l4s_sid", "l4s_slug", "l4s_exp", "l4s_sig", "l4s_start"].forEach(k => {
+        document.cookie = `${k}=; Max-Age=0; Path=/; SameSite=Lax`;
+      });
+
+      tag.textContent = "THÀNH CÔNG";
+      title.textContent = "Đang mở trang tải...";
+      sub.textContent = "Đã xác thực đúng file và thiết bị.";
+      location.href = out.data.downloadPageUrl || out.data.downloadUrl;
+    }
+
+    retryBtn.onclick = () => runVerify(true);
+    runVerify(false);
   </script>
 </body>
 </html>
