@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>Tải xuống • mihntruong</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    :root { --spring: cubic-bezier(0.32, 1.52, 0.58, 1); }
+    body {
+      min-height: 100svh; display: grid; place-items: center; padding: 20px;
+      background: radial-gradient(circle at 20% 15%, rgba(56,189,248,.22), transparent 45%),
+                  radial-gradient(circle at 85% 85%, rgba(168,85,247,.2), transparent 45%), #03040a;
+      color: #f5f7ff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    }
+    .card {
+      width: 100%; max-width: 430px; padding: 24px; border-radius: 26px;
+      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+      animation: cardIn .58s var(--spring) both;
+    }
+    @keyframes cardIn { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.92); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+    .tag { display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(52,211,153,.15); color: #6ee7b7; }
+    h1 { font-size: 21px; margin-top: 12px; letter-spacing: -.02em; }
+    .sub { font-size: 13.5px; color: rgba(226,234,252,.75); margin-top: 6px; line-height: 1.5; }
+    .meta { margin-top: 16px; padding: 14px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 12.5px; display: none; gap: 6px; }
+    .btn {
+      margin-top: 18px; width: 100%; border: none; border-radius: 18px; padding: 14px 18px;
+      font-size: 15px; font-weight: 700; color: #fff; cursor: pointer;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1 55%, #d946ef);
+      transition: transform .36s var(--spring), opacity .2s ease;
+    }
+    .btn:active { transform: scale(.93); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .note { margin-top: 12px; font-size: 12px; color: rgba(203,213,225,.72); line-height: 1.45; }
+    .err { color: #fda4af; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="tag" id="tag">ĐANG KIỂM TRA</div>
+    <h1 id="title">Chuẩn bị tải file</h1>
+    <p class="sub" id="sub">Đang xác thực ticket trên máy chủ...</p>
+    <div class="meta" id="meta"></div>
+    <button class="btn" id="dlBtn" disabled>Tải về</button>
+    <p class="note" id="note"></p>
+  </div>
+  <script>
+    const t = new URLSearchParams(location.search).get("t") || "";
+    const tag = document.getElementById("tag"), title = document.getElementById("title"), sub = document.getElementById("sub"), meta = document.getElementById("meta"), dlBtn = document.getElementById("dlBtn"), note = document.getElementById("note");
+    (async () => {
+      if (!t) { tag.textContent = "LỖI"; title.textContent = "Thiếu ticket"; sub.className = "sub err"; sub.textContent = "Hãy vượt lại để nhận ticket mới."; return; }
+      const res = await fetch(`/api/dl?t=${encodeURIComponent(t)}&info=1`);
+      const data = await res.json();
+      if (!res.ok) { tag.textContent = "CHẶN"; title.textContent = "Ticket không hợp lệ"; sub.className = "sub err"; sub.textContent = data.error || "Hết hạn hoặc sai thiết bị."; return; }
+      tag.textContent = data.source || "READY";
+      title.textContent = data.isMediafire ? "File MediaFire đã sẵn sàng" : "File tải xuống đã sẵn sàng";
+      sub.textContent = `Đã xác thực xong trên đúng IP & thiết bị.`;
+      meta.style.display = "grid";
+      meta.innerHTML = `<div>Nguồn: <b>${data.source}</b></div><div>Lượt còn lại: <b>${data.remainingUses}</b> • Hết hạn sau: <b>${data.expiresInSec}s</b></div>`;
+      dlBtn.textContent = data.isMediafire ? "Mở MediaFire" : "Tải về ngay";
+      dlBtn.disabled = false;
+      note.textContent = data.isMediafire ? "MediaFire sẽ mở ở tab mới; nếu có quảng cáo hãy tắt và bấm nút tải xanh." : "Trình duyệt sẽ bắt đầu tải hoặc mở luồng cài đặt trực tiếp.";
+    })();
+    dlBtn.addEventListener("click", () => { dlBtn.disabled = true; dlBtn.textContent = "Đang chuyển..."; location.href = `/api/dl?t=${encodeURIComponent(t)}`; });
+  </script>
+</body>
+</html>
