@@ -80,20 +80,37 @@ export default async function handler(req, res) {
   }
 
   // 2. Đọc file đích trong gated_files (khớp Document ID như test-1)
+    // Tạm thời map cứng để member tải ngay (sau fix Firestore sau)
+  const FALLBACK_FILES = {
+    "test-1": {
+      title: "Test File",
+      url: "DÁN_LINK_MEDIAFIRE_CỦA_BẠN_VÀO_ĐÂY"
+    },
+    // thêm các slug khác nếu có:
+    // "ten-file-2": { title: "File 2", url: "https://mediafire.com/..." }
+  };
+
+  let downloadUrl = "";
+  let title = slug;
+
   const fileRes = await fetch(docUrl(FILES_COL, slug));
-  if (!fileRes.ok) {
-    return res.status(404).json({ error: "Thiếu file trong Firestore gated_files" });
+  if (fileRes.ok) {
+    const fileJson = await fileRes.json();
+    const fFields = fileJson.fields || {};
+    downloadUrl =
+      readStringField(fFields, "url") ||
+      readStringField(fFields, "downloadUrl") ||
+      readStringField(fFields, "mediafireUrl");
+    title = readStringField(fFields, "title") || slug;
   }
-  const fileJson = await fileRes.json();
-  const fFields = fileJson.fields || {};
-  const downloadUrl =
-    readStringField(fFields, "url") ||
-    readStringField(fFields, "downloadUrl") ||
-    readStringField(fFields, "mediafireUrl");
-  const title = readStringField(fFields, "title") || slug;
+
+  if (!downloadUrl && FALLBACK_FILES[slug]) {
+    downloadUrl = FALLBACK_FILES[slug].url;
+    title = FALLBACK_FILES[slug].title;
+  }
 
   if (!downloadUrl) {
-    return res.status(422).json({ error: "Document gated_files thiếu trường url" });
+    return res.status(404).json({ error: `Thiếu file trong Firestore gated_files (slug: ${slug})` });
   }
 
   // 3. Cập nhật trạng thái phiên sang verified
