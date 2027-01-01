@@ -1,148 +1,351 @@
-<!DOCTYPE html>
-<html lang="vi" class="dark">
+<!doctype html>
+<html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <title>Xác thực • mihntruong</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Gate Verify • Liquid Glass</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    :root { --spring: cubic-bezier(0.32, 1.52, 0.58, 1); }
-    body {
-      min-height: 100svh; display: grid; place-items: center; padding: 20px;
-      background: radial-gradient(circle at 20% 15%, rgba(56,189,248,.22), transparent 45%),
-                  radial-gradient(circle at 85% 85%, rgba(168,85,247,.2), transparent 45%), #03040a;
-      color: #f5f7ff; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+    :root{
+      --bg:#070a10;
+      --glass:rgba(18,25,38,.66);
+      --glass-hi:rgba(255,255,255,.08);
+      --line:rgba(255,255,255,.14);
+      --txt:#f3f6fb;
+      --muted:#9aa9c0;
+      --accent:#3b82f6;
+      --accent2:#22d3ee;
+      --warn-bg:rgba(245,158,11,.14);
+      --warn-line:rgba(251,191,36,.42);
+      --warn-txt:#fde68a;
+      --ok:#34d399;
+      --err:#fb7185;
+      --r:22px;
     }
-    .card {
-      width: 100%; max-width: 420px; padding: 24px; border-radius: 26px;
-      background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
-      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
-      animation: cardIn .55s var(--spring) both;
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;overflow-x:hidden}
+
+    /* Dot-matrix + Aurora background */
+    .stage{position:relative;min-height:100svh;display:grid;place-items:center;padding:20px 14px 36px;isolation:isolate}
+    #dots{position:fixed;inset:0;z-index:-3;opacity:.55}
+    .aurora{position:fixed;inset:-20%;z-index:-2;pointer-events:none;filter:blur(70px);opacity:.72;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(59,130,246,.42), transparent 45%),
+        radial-gradient(circle at 80% 20%, rgba(168,85,247,.32), transparent 45%),
+        radial-gradient(circle at 55% 85%, rgba(34,211,238,.28), transparent 48%);
+      animation:drift 14s ease-in-out infinite alternate;
     }
-    @keyframes cardIn { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(.94); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
-    .tag { display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(56,189,248,.16); color: #7dd3fc; }
-    h1 { font-size: 21px; margin-top: 12px; letter-spacing: -.02em; }
-    p { font-size: 13.5px; color: rgba(226,234,252,.75); margin-top: 6px; line-height: 1.5; word-break: break-word; }
-    .err { color: #fda4af; }
-    .btn {
-      margin-top: 14px; width: 100%; border: none; border-radius: 16px; padding: 13px 16px;
-      font-size: 14px; font-weight: 700; color: #fff; cursor: pointer;
-      background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
-      display: none; transition: transform .3s var(--spring);
-    }
-    .btn.primary { background: linear-gradient(135deg, #0ea5e9, #6366f1); border-color: transparent; }
-    .btn:active { transform: scale(.94); }
-    .hp { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
+    @keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-2%,2%,0) scale(1.06)}}
+
+    /* Top bar */
+    .topbar{width:100%;max-width:460px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
+    .brand{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);font-size:13px;font-weight:600;text-decoration:none;color:var(--txt)}
+    .brand .dot{width:8px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--accent2)}
+    .icon-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);color:var(--txt);font-size:12.5px;font-weight:600;cursor:pointer;transition:.18s transform,.18s border-color}
+    .icon-btn:active{transform:scale(.95)}
+
+    /* Liquid Glass Card */
+    .card{width:100%;max-width:460px;border-radius:var(--r);padding:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(26px) saturate(150%);box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 var(--glass-hi);animation:fadeIn .32s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+
+    .meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+    .pill{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted)}
+    .pill.ok{color:var(--ok);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.12)}
+    .pill.err{color:var(--err);border-color:rgba(251,113,133,.35);background:rgba(251,113,133,.12)}
+    .slug-tag{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:var(--muted)}
+
+    .glow-title{margin:0 0 6px;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.02em;
+      background:linear-gradient(90deg,#fff 0%,#bae6fd 45%,#e9d5ff 75%,#fff 100%);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+    @keyframes shine{to{background-position:200% center}}
+    .sub{margin:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.45}
+
+    /* Progress bar */
+    .bar-wrap{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:16px}
+    .bar{height:100%;width:15%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .45s cubic-bezier(.22,1,.36,1)}
+
+    /* Alert (alr) */
+    .alr{display:none;margin:12px 0;padding:12px 14px;border-radius:16px;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-txt);font-size:13.5px;line-height:1.48}
+
+    /* Key box (key) */
+    .keybox{display:none;margin:12px 0;padding:13px 14px;border-radius:16px;background:rgba(7,10,16,.62);border:1px solid var(--line)}
+    .key-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
+    .key-body{display:flex;align-items:center;gap:8px}
+    .key-body code{flex:1;font-size:14px;font-weight:600;color:#fff;word-break:break-all;letter-spacing:.02em}
+    .key-body code.masked{-webkit-text-security:disc;text-security:disc}
+
+    /* Actions */
+    .stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+    .btn{width:100%;padding:13px 16px;border-radius:15px;border:1px solid transparent;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.16s transform,.16s opacity,.16s box-shadow}
+    .btn:active:not(:disabled){transform:scale(.97)}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .btn-primary{color:#fff;background:linear-gradient(135deg,var(--accent),#2563eb);box-shadow:0 10px 28px rgba(59,130,246,.35)}
+    .btn-gk{display:none;color:#bae6fd;background:rgba(34,211,238,.1);border-color:rgba(34,211,238,.36)}
+    .btn-ghost{color:var(--txt);background:rgba(255,255,255,.06);border-color:var(--line)}
+    .btn-mini{padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--txt);font-size:12px;font-weight:600;cursor:pointer}
+
+    /* Extra info strip */
+    .foot-meta{display:flex;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--muted)}
+
+    /* Modal */
+    .modal-bg{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;background:rgba(3,6,12,.72);backdrop-filter:blur(10px)}
+    .modal-bg.open{display:grid;animation:fadeIn .18s ease}
+    .modal{width:100%;max-width:370px;border-radius:20px;padding:20px;background:rgba(19,27,42,.92);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.65)}
+    .modal h3{margin:0 0 6px;font-size:17px}
+    .modal p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+    .modal-row{display:flex;gap:10px;margin-top:16px}
+
+    /* Toast */
+    .toast{position:fixed;left:50%;bottom:20px;z-index:60;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:10px 15px;border-radius:999px;background:rgba(15,23,42,.92);border:1px solid var(--line);color:#fff;font-size:13px;font-weight:600;transition:.22s ease;white-space:nowrap}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="tag" id="tag">ĐANG XÁC THỰC</div>
-    <h1 id="title">Kiểm tra phiên vượt link</h1>
-    <p id="sub">Đang khớp IP, thiết bị và file bạn đã chọn...</p>
-    <input id="hp" class="hp" type="text" tabindex="-1" autocomplete="off" />
-    <button class="btn primary" id="retryBtn" type="button">Thử xác thực lại</button>
-    <button class="btn" id="backBtn" type="button">Quay lại chọn file</button>
+  <canvas id="dots"></canvas>
+  <div class="aurora"></div>
+
+  <div class="stage">
+    <div style="width:100%;max-width:460px">
+      <div class="topbar">
+        <a class="brand" href="/" onclick="SFX.click()"><span class="dot"></span>GATE HUB</a>
+        <div style="display:flex;gap:8px">
+          <button id="retryBtn" class="icon-btn" type="button" title="Thử xác thực lại">↻ Thử lại</button>
+          <button id="sfxBtn" class="icon-btn" type="button" aria-pressed="false">🔊 SFX</button>
+        </div>
+      </div>
+
+      <main class="card">
+        <div class="meta-row">
+          <span id="badge" class="pill">CHECKING</span>
+          <span id="slugTag" class="slug-tag">slug: —</span>
+        </div>
+
+        <h1 id="title" class="glow-title">Đang xác thực phiên...</h1>
+        <p id="status" class="sub">Hệ thống đang kiểm tra chữ ký, IP và thời gian chờ tối thiểu.</p>
+
+        <div class="bar-wrap"><div id="bar" class="bar"></div></div>
+
+        <div id="alrBox" class="alr"></div>
+
+        <div id="keyBox" class="keybox">
+          <div class="key-head">
+            <span>🔑 Key kích hoạt</span>
+            <span style="display:flex;gap:6px">
+              <button id="maskBtn" class="btn-mini" type="button">Ẩn/Hiện</button>
+              <button id="copyKeyBtn" class="btn-mini" type="button">Copy</button>
+            </span>
+          </div>
+          <div class="key-body"><code id="keyVal"></code></div>
+        </div>
+
+        <div class="stack">
+          <a id="gkBtn" class="btn btn-gk" href="#" target="_blank" rel="noopener noreferrer">⚡ Get Key</a>
+          <button id="dlBtn" class="btn btn-primary" type="button" disabled>⬇ Tải xuống</button>
+          <a class="btn btn-ghost" href="/" onclick="SFX.click()">Quay lại danh sách</a>
+        </div>
+
+        <div class="foot-meta">
+          <span id="ttlText">Token: —</span>
+          <span id="dlState">Trạng thái tải: chờ</span>
+        </div>
+      </main>
+    </div>
   </div>
 
+  <div id="modalBg" class="modal-bg" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h3>Xác nhận tải xuống</h3>
+      <p id="modalDesc"></p>
+      <div class="modal-row">
+        <button id="cancelBtn" class="btn btn-ghost" type="button">Hủy</button>
+        <button id="okBtn" class="btn btn-primary" type="button">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <iframe id="dlFrame" style="display:none" referrerpolicy="no-referrer"></iframe>
+
   <script>
-    const qp = new URLSearchParams(location.search);
-    const cookies = Object.fromEntries(
-      document.cookie.split(";").map(s => {
-        const i = s.indexOf("=");
-        return i < 0 ? ["", ""] : [s.slice(0, i).trim(), decodeURIComponent(s.slice(i + 1).trim())];
-      }).filter(x => x[0])
-    );
+    // --- Web Audio SFX ---
+    const SFX = (() => {
+      let ctx = null, muted = localStorage.getItem("sfx_muted") === "1";
+      const ensure = () => {
+        if (muted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      };
+      const tone = (freq, dur, type = "sine", vol = 0.08, delay = 0) => {
+        const c = ensure(); if (!c) return;
+        const t = c.currentTime + delay;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      };
+      return {
+        isMuted: () => muted,
+        toggle: () => { muted = !muted; localStorage.setItem("sfx_muted", muted ? "1" : "0"); if (!muted) tone(660, .09, "triangle", .07); return muted; },
+        click: () => tone(520, .055, "sine", .05),
+        pop: () => { tone(640, .06, "triangle", .06, 0); tone(920, .09, "sine", .06, .05); },
+        ok: () => { tone(523.25, .12, "triangle", .07, 0); tone(659.25, .12, "triangle", .07, .09); tone(783.99, .22, "sine", .08, .18); },
+        err: () => { tone(240, .16, "sawtooth", .06, 0); tone(175, .22, "sawtooth", .06, .12); },
+      };
+    })();
 
-    const tag = document.getElementById("tag");
-    const title = document.getElementById("title");
-    const sub = document.getElementById("sub");
-    const backBtn = document.getElementById("backBtn");
-    const retryBtn = document.getElementById("retryBtn");
-    const hp = document.getElementById("hp");
+    // --- Animated Dot-Matrix Canvas ---
+    (() => {
+      const cv = document.getElementById("dots"), cx = cv.getContext("2d");
+      let w = 0, h = 0, t = 0;
+      const resize = () => {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        w = cv.width = innerWidth * dpr; h = cv.height = innerHeight * dpr;
+        cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
+        cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize(); addEventListener("resize", resize);
+      const loop = () => {
+        t += 0.02; cx.clearRect(0, 0, innerWidth, innerHeight);
+        const gap = 26;
+        for (let y = gap/2; y < innerHeight; y += gap) {
+          for (let x = gap/2; x < innerWidth; x += gap) {
+            const wave = 0.5 + 0.5 * Math.sin(x * 0.012 + y * 0.012 - t);
+            cx.fillStyle = `rgba(186,230,253,${0.08 + wave * 0.18})`;
+            cx.beginPath(); cx.arc(x, y, 1.05 + wave * 0.65, 0, Math.PI * 2); cx.fill();
+          }
+        }
+        requestAnimationFrame(loop);
+      };
+      loop();
+    })();
 
-    backBtn.onclick = () => { location.href = "/"; };
+    // --- Toast ---
+    let toastTimer;
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    };
 
-    function showErr(msg, canRetry = true) {
-      tag.textContent = "TỪ CHỐI";
-      title.textContent = "Không xác thực được";
-      sub.className = "err";
-      sub.textContent = msg;
-      retryBtn.style.display = canRetry ? "block" : "none";
-      backBtn.style.display = "block";
-    }
+    // --- Gate Verify Flow ---
+    const q = new URLSearchParams(location.search);
+    const payload = {
+      sid: q.get("sid") || "",
+      slug: (q.get("slug") || "").trim().toLowerCase(),
+      exp: Number(q.get("exp") || 0),
+      sig: q.get("sig") || "",
+    };
 
-    const sid = qp.get("sid") || sessionStorage.getItem("pending_sid") || cookies.l4s_sid || "";
-    const slug = qp.get("slug") || sessionStorage.getItem("pending_slug") || cookies.l4s_slug || "";
-    const exp = Number(qp.get("exp") || sessionStorage.getItem("pending_exp") || cookies.l4s_exp || 0);
-    const sig = qp.get("sig") || sessionStorage.getItem("pending_sig") || cookies.l4s_sig || "";
-    const startedAt = Number(sessionStorage.getItem("pending_started_at") || cookies.l4s_start || 0);
+    const sfxBtn = document.getElementById("sfxBtn");
+    const syncSfxBtn = () => { sfxBtn.textContent = SFX.isMuted() ? "🔇 Mute" : "🔊 SFX"; };
+    syncSfxBtn();
+    sfxBtn.onclick = () => { SFX.toggle(); syncSfxBtn(); toast(SFX.isMuted() ? "Đã tắt SFX" : "Đã bật SFX"); };
 
-    async function postVerify() {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
+    document.getElementById("slugTag").textContent = "slug: " + (payload.slug || "—");
+
+    let ttlInterval;
+    const startTtl = (expMs) => {
+      clearInterval(ttlInterval);
+      const tick = () => {
+        const rem = Math.max(0, Math.floor((expMs - Date.now()) / 1000));
+        document.getElementById("ttlText").textContent = `Token: ${Math.floor(rem/60)}m ${String(rem%60).padStart(2,"0")}s`;
+        if (rem <= 0) clearInterval(ttlInterval);
+      };
+      tick(); ttlInterval = setInterval(tick, 1000);
+    };
+
+    async function verify() {
+      const badge = document.getElementById("badge");
+      const bar = document.getElementById("bar");
+      const title = document.getElementById("title");
+      const status = document.getElementById("status");
+      const dlBtn = document.getElementById("dlBtn");
+
+      badge.className = "pill"; badge.textContent = "VERIFYING";
+      bar.style.width = "45%"; dlBtn.disabled = true;
+
       try {
         const res = await fetch("/api/gate-verify", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          cache: "no-store",
-          signal: controller.signal,
-          body: JSON.stringify({
-            sid,
-            slug,
-            exp,
-            sig,
-            honeypot: hp.value || "",
-            elapsedMs: startedAt > 0 ? Math.max(0, Date.now() - startedAt) : 10000
-          })
+          body: JSON.stringify(payload),
         });
-        const raw = await res.text();
-        let data = {};
-        try { data = JSON.parse(raw); } catch {}
-        return { ok: res.ok, status: res.status, data, raw };
-      } finally {
-        clearTimeout(timer);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          SFX.err();
+          badge.className = "pill err"; badge.textContent = "DENIED";
+          bar.style.width = "100%";
+          title.textContent = "Không xác thực được";
+          status.textContent = data.error || `HTTP ${res.status}`;
+          return;
+        }
+
+        SFX.ok();
+        bar.style.width = "100%";
+        badge.className = "pill ok"; badge.textContent = "VERIFIED";
+        title.textContent = data.title || data.slug;
+        status.textContent = "Xác thực hoàn tất. Bạn có thể tải xuống ngay tại trang này.";
+
+        if (data.alr && data.alr.trim()) {
+          const alrBox = document.getElementById("alrBox");
+          alrBox.textContent = "⚠️ " + data.alr.trim();
+          alrBox.style.display = "block";
+        }
+
+        if (data.key && data.key.trim()) {
+          const keyBox = document.getElementById("keyBox");
+          const keyVal = document.getElementById("keyVal");
+          keyVal.textContent = data.key.trim();
+          keyBox.style.display = "block";
+          document.getElementById("maskBtn").onclick = () => { SFX.click(); keyVal.classList.toggle("masked"); };
+          document.getElementById("copyKeyBtn").onclick = async () => {
+            try { await navigator.clipboard?.writeText(data.key.trim()); } catch {}
+            SFX.pop(); toast("Đã copy key");
+          };
+        }
+
+        if (data.gk && /^https?:\/\//i.test(data.gk.trim())) {
+          const gkBtn = document.getElementById("gkBtn");
+          gkBtn.href = data.gk.trim();
+          gkBtn.style.display = "inline-flex";
+          gkBtn.onclick = () => SFX.click();
+        }
+
+        const expMatch = /[?&]exp=(\d+)/.exec(data.downloadUrl || "");
+        if (expMatch) startTtl(Number(expMatch[1]));
+
+        try { sessionStorage.setItem("last_gate_slug", data.slug); } catch {}
+
+        dlBtn.disabled = false;
+        const modalBg = document.getElementById("modalBg");
+        document.getElementById("modalDesc").textContent =
+          `Tải "${data.title}"? Hệ thống gửi yêu cầu qua /api/dl và giữ bạn ở lại trang.`;
+
+        dlBtn.onclick = () => { SFX.click(); modalBg.classList.add("open"); };
+        document.getElementById("cancelBtn").onclick = () => { SFX.click(); modalBg.classList.remove("open"); };
+        document.getElementById("okBtn").onclick = () => {
+          SFX.pop();
+          modalBg.classList.remove("open");
+          document.getElementById("dlState").textContent = "Trạng thái tải: đang gửi";
+          const frame = document.getElementById("dlFrame");
+          frame.src = data.downloadUrl;
+          toast("Đã kích hoạt tải xuống");
+        };
+      } catch (err) {
+        SFX.err();
+        badge.className = "pill err"; badge.textContent = "ERROR";
+        title.textContent = "Lỗi kết nối";
+        status.textContent = err?.message || "Không gọi được /api/gate-verify";
       }
     }
 
-    async function runVerify(isRetry = false) {
-      if (!sid || !slug || !exp || !sig) {
-        return showErr("Thiếu dữ liệu phiên. Hãy quay lại chọn file và bấm Vượt ngay.", false);
-      }
-      tag.textContent = isRetry ? "ĐANG THỬ LẠI" : "ĐANG XÁC THỰC";
-      title.textContent = "Kiểm tra phiên vượt link";
-      sub.className = "";
-      sub.textContent = "Đang khớp IP, thiết bị và file bạn đã chọn...";
-      retryBtn.style.display = "none";
-      backBtn.style.display = "none";
-
-      let out = await postVerify().catch(async () => {
-        await new Promise(r => setTimeout(r, 450));
-        return postVerify();
-      }).catch(err => ({
-        ok: false,
-        status: 0,
-        data: { error: err?.name === "AbortError" ? "Hết thời gian chờ máy chủ (12s)." : (err?.message || "Mạng bị ngắt khi gọi /api/gate-verify.") }
-      }));
-
-      if (!out.ok) {
-        const detail = out.data?.error || (out.raw ? out.raw.slice(0, 140) : "Phiên không hợp lệ.");
-        return showErr(out.status ? `HTTP ${out.status}: ${detail}` : detail, true);
-      }
-
-      ["pending_sid", "pending_slug", "pending_exp", "pending_sig", "pending_started_at"].forEach(k => sessionStorage.removeItem(k));
-      ["l4s_sid", "l4s_slug", "l4s_exp", "l4s_sig", "l4s_start"].forEach(k => {
-        document.cookie = `${k}=; Max-Age=0; Path=/; SameSite=Lax`;
-      });
-
-      tag.textContent = "THÀNH CÔNG";
-      title.textContent = "Đang mở trang tải...";
-      sub.textContent = "Đã xác thực đúng file và thiết bị.";
-      location.href = out.data.downloadPageUrl || out.data.downloadUrl;
-    }
-
-    retryBtn.onclick = () => runVerify(true);
-    runVerify(false);
+    document.getElementById("retryBtn").onclick = () => { SFX.click(); verify(); };
+    verify();
   </script>
 </body>
 </html>
