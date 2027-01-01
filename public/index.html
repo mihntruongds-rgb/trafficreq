@@ -122,6 +122,8 @@
       font-size: 12px; color: var(--muted); padding: 0 4px 10px;
       animation: springEnter 0.58s var(--spring-ui) 0.14s both;
     }
+    .legend { display: inline-flex; align-items: center; gap: 10px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
 
     .list { display: flex; flex-direction: column; gap: 2px; transition: opacity 0.22s var(--smooth), transform 0.22s var(--smooth); }
     .is-fading { opacity: 0; transform: translateY(8px); }
@@ -153,41 +155,21 @@
     .row-name { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row-tag { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Chấm phát sáng trạng thái gated */
-    .gate-dot {
-      position: relative;
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      flex-shrink: 0;
-      display: inline-block;
+    /* SVG Beacon tự vẽ bằng code */
+    .beacon-svg { width: 16px; height: 16px; flex-shrink: 0; overflow: visible; }
+    .beacon-ring { transform-box: fill-box; transform-origin: center; animation: beaconWave 2s ease-out infinite; }
+    .beacon-core { transform-box: fill-box; transform-origin: center; animation: beaconCore 2s ease-in-out infinite; }
+    .beacon-svg.ready { color: #34d399; filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.85)); }
+    .beacon-svg.missing { color: #fb7185; filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.85)); }
+    .beacon-svg.checking { color: #fbbf24; filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.65)); }
+    @keyframes beaconWave {
+      0%   { transform: scale(0.55); opacity: 0.9; }
+      75%  { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
     }
-    .gate-dot::after {
-      content: "";
-      position: absolute;
-      inset: -3px;
-      border-radius: 999px;
-      opacity: 0.7;
-      animation: gatePulse 1.9s ease-out infinite;
-    }
-    .gate-dot.ready {
-      background: #34d399;
-      box-shadow: 0 0 8px rgba(52, 211, 153, 0.95), 0 0 16px rgba(52, 211, 153, 0.55);
-    }
-    .gate-dot.ready::after {
-      border: 1.5px solid rgba(52, 211, 153, 0.85);
-    }
-    .gate-dot.missing {
-      background: #fb7185;
-      box-shadow: 0 0 8px rgba(251, 113, 133, 0.95), 0 0 16px rgba(251, 113, 133, 0.55);
-    }
-    .gate-dot.missing::after {
-      border: 1.5px solid rgba(251, 113, 133, 0.85);
-    }
-    @keyframes gatePulse {
-      0%   { transform: scale(0.75); opacity: 0.85; }
-      70%  { transform: scale(1.65); opacity: 0; }
-      100% { transform: scale(1.65); opacity: 0; }
+    @keyframes beaconCore {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.18); }
     }
 
     .check-pill {
@@ -330,7 +312,13 @@
       <button type="button" data-cat="cheat" data-idx="2">Cheat</button>
     </nav>
 
-    <div class="meta-bar"><span id="countText">Đang tải danh sách...</span><span>🟢 Sẵn sàng • 🔴 Chưa upd</span></div>
+    <div class="meta-bar">
+      <span id="countText">Đang tải danh sách...</span>
+      <span class="legend">
+        <span class="legend-item"><svg class="beacon-svg ready" style="width:11px;height:11px" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg>Có gate</span>
+        <span class="legend-item"><svg class="beacon-svg missing" style="width:11px;height:11px" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="currentColor"/></svg>Chưa upd</span>
+      </span>
+    </div>
     <section class="list" id="fileList"></section>
   </main>
 
@@ -459,22 +447,14 @@
       if (!alertModal.classList.contains("open")) return;
       SFX.close();
       alertModal.classList.add("closing");
-      setTimeout(() => {
-        alertModal.classList.remove("open", "closing");
-      }, 200);
+      setTimeout(() => { alertModal.classList.remove("open", "closing"); }, 200);
     }
 
     modalCloseBtn.addEventListener("click", closeModal);
     alertModal.addEventListener("click", (e) => { if (e.target === alertModal) closeModal(); });
     modalCopyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard?.writeText(lastErrorLog);
-        SFX.ok();
-        showToast("Đã sao chép nhật ký");
-      } catch {
-        SFX.err();
-        showToast("Không sao chép được");
-      }
+      try { await navigator.clipboard?.writeText(lastErrorLog); SFX.ok(); showToast("Đã sao chép nhật ký"); }
+      catch { SFX.err(); showToast("Không sao chép được"); }
     });
     modalRetryBtn.addEventListener("click", () => {
       closeModal();
@@ -486,7 +466,8 @@
     if (params.get("done") === "1") sessionStorage.setItem("l4s_ok", "1");
     if (verified) { document.getElementById("statusPill").classList.add("ok"); document.getElementById("statusText").textContent = "Đã vượt"; }
 
-    let FILES = [], GATED_SET = new Set(), activeCat = "all", query = "", selectedSlug = params.get("slug") || "", fadeTimer = null;
+    let FILES = [], GATED_MAP = new Map(), gateCheckDone = false;
+    let activeCat = "all", query = "", selectedSlug = params.get("slug") || "", fadeTimer = null;
     const CATS = ["all", "mod", "cheat"];
     const searchInput = document.getElementById("searchInput"), clearBtn = document.getElementById("clearBtn");
     const segEl = document.getElementById("segTabs"), segThumb = document.getElementById("segThumb"), segButtons = [...document.querySelectorAll("#segTabs button")];
@@ -498,14 +479,23 @@
     const detectType = (f) => { const s = normalize(`${f.slug} ${f.name} ${f.tag}`); return (s.includes("cheat") || s.includes("hack") || s.includes("script") || s.includes("cfg")) ? "cheat" : "mod"; };
     const getFiltered = () => { const q = normalize(query); return FILES.filter((f) => (activeCat === "all" || detectType(f) === activeCat) && (!q || normalize(`${f.name} ${f.tag} ${f.slug}`).includes(q))); };
 
-    // Kiểm tra card đã có slug trong gated_files (hoặc flag trả về từ /api/list) chưa
-    function isGatedReady(f) {
-      if (typeof f.hasGate === "boolean") return f.hasGate;
-      if (typeof f.gated === "boolean") return f.gated;
-      if (typeof f.ready === "boolean") return f.ready;
+    function beaconSvg(state, label) {
+      return `
+        <svg class="beacon-svg ${state}" viewBox="0 0 20 20" aria-label="${label}">
+          <title>${label}</title>
+          <circle class="beacon-ring" cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle class="beacon-core" cx="10" cy="10" r="3.6" fill="currentColor"/>
+        </svg>
+      `;
+    }
+
+    function getGateState(f) {
       const slug = normSlug(f.slug);
-      if (GATED_SET.size > 0) return GATED_SET.has(slug);
-      return Boolean(f.url && /^https?:\/\//i.test(String(f.url).trim()));
+      if (GATED_MAP.has(slug)) return GATED_MAP.get(slug) ? "ready" : "missing";
+      if (typeof f.hasGate === "boolean") return f.hasGate ? "ready" : "missing";
+      if (typeof f.gated === "boolean") return f.gated ? "ready" : "missing";
+      if (typeof f.ready === "boolean") return f.ready ? "ready" : "missing";
+      return gateCheckDone ? "missing" : "checking";
     }
 
     function render() {
@@ -517,7 +507,8 @@
       } else {
         items.forEach((f, i) => {
           const isSel = f.slug === selectedSlug;
-          const ready = isGatedReady(f);
+          const state = getGateState(f);
+          const label = state === "ready" ? "Đã có slug trong gated_files" : state === "checking" ? "Đang kiểm tra gated_files" : "Chưa có slug trong gated_files";
           const row = document.createElement("div");
           row.className = "row" + (isSel ? " selected" : "");
           row.style.animationDelay = `${Math.min(i * 0.035, 0.25)}s`;
@@ -526,7 +517,7 @@
               <div class="file-ico">${detectType(f) === "cheat" ? "CH" : "MD"}</div>
               <div class="row-info">
                 <div class="row-name-wrap">
-                  <span class="gate-dot ${ready ? "ready" : "missing"}" title="${ready ? "Đã có link trong gated_files" : "Chưa có slug trong gated_files"}"></span>
+                  ${beaconSvg(state, label)}
                   <div class="row-name"></div>
                 </div>
                 <div class="row-tag"></div>
@@ -535,7 +526,7 @@
             <div class="check-pill">${isSel ? "Đã chọn" : "Chọn"}</div>
           `;
           row.querySelector(".row-name").textContent = f.name;
-          row.querySelector(".row-tag").textContent = `${f.tag || f.slug}${ready ? "" : " • Chưa upd link"}`;
+          row.querySelector(".row-tag").textContent = `${f.tag || f.slug}${state === "missing" ? " • Chưa upd link" : ""}`;
           row.onclick = () => {
             const wasSel = f.slug === selectedSlug;
             selectedSlug = wasSel ? "" : f.slug;
@@ -549,11 +540,38 @@
       const selFile = FILES.find((f) => f.slug === selectedSlug);
       if (!selFile) dock.classList.add("hidden");
       else {
-        const ready = isGatedReady(selFile);
+        const state = getGateState(selFile);
         dock.classList.remove("hidden");
         dockTitle.textContent = selFile.name;
-        dockSub.textContent = ready ? "Khóa IP & vượt Link4Sub qua cổng ẩn" : "Chưa có slug trong gated_files (có thể lỗi 404)";
+        dockSub.textContent = state === "ready" ? "Khóa IP & vượt Link4Sub qua cổng ẩn" : `Slug "${selFile.slug}" chưa có trong gated_files`;
         dockBtn.textContent = "Vượt ngay";
+      }
+    }
+
+    async function checkGatedSlugs(files) {
+      const slugs = [...new Set(files.map((f) => normSlug(f.slug)).filter(Boolean))];
+      if (!slugs.length) { gateCheckDone = true; return; }
+      try {
+        const res = await fetch("/api/gate-check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slugs }),
+        });
+        if (!res.ok) throw new Error("no gate-check");
+        const data = await res.json();
+        const found = new Set((data.existing || data.gatedSlugs || []).map(normSlug));
+        for (const s of slugs) GATED_MAP.set(s, found.has(s));
+        gateCheckDone = true;
+      } catch {
+        // Fallback nếu chưa có /api/gate-check: dùng dữ liệu từ /api/list nếu có
+        const hasListFlag = files.some((f) => typeof f.hasGate === "boolean" || typeof f.gated === "boolean" || typeof f.ready === "boolean");
+        if (hasListFlag) {
+          for (const f of files) {
+            const s = normSlug(f.slug);
+            GATED_MAP.set(s, Boolean(f.hasGate ?? f.gated ?? f.ready));
+          }
+          gateCheckDone = true;
+        }
       }
     }
 
@@ -606,9 +624,7 @@
           if (!l4s.searchParams.has(k)) l4s.searchParams.set(k, v);
         }
         return l4s.toString();
-      } catch {
-        return gu.toString();
-      }
+      } catch { return gu.toString(); }
     }
 
     async function runGateStart() {
@@ -669,13 +685,17 @@
           ? data.files.filter((f) => f && f.slug && f.name && !String(f.name).startsWith("`") && !String(f.name).startsWith("*"))
           : [];
         if (Array.isArray(data.gatedSlugs)) {
-          GATED_SET = new Set(data.gatedSlugs.map(normSlug));
+          const found = new Set(data.gatedSlugs.map(normSlug));
+          for (const f of FILES) GATED_MAP.set(normSlug(f.slug), found.has(normSlug(f.slug)));
+          gateCheckDone = true;
         }
       } catch {
         FILES = [];
       }
       render();
       syncThumb(CATS.indexOf(activeCat), false);
+      await checkGatedSlugs(FILES);
+      render();
     })();
   </script>
 </body>
