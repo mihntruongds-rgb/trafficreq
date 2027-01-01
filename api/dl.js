@@ -1,92 +1,52 @@
 import crypto from "crypto";
 
 const PROJECT_ID = "aether-mihntruong";
-const TICKETS_COL = "download_tickets";
+const SESSIONS_COL = "gate_sessions";
+const FILES_COL = "gated_files";
 const SALT = process.env.TOKEN_SALT || "change_me_salt";
+const SIGN_SECRET = process.env.GATE_SIGN_SECRET || SALT;
 
-function getIp(req) {
-  const xff = req.headers["x-forwarded-for"];
-  if (typeof xff === "string" && xff.length) return xff.split(",")[0].trim();
-  return req.headers["x-real-ip"] || "0.0.0.0";
+function sign(payload) {
+  return crypto.createHmac("sha256", SIGN_SECRET).update(payload).digest("hex").slice(0, 24);
 }
 
-function hash(v) {
-  return crypto.createHash("sha256").update(`${SALT}:${v}`).digest("hex").slice(0, 32);
+function safeEqualHex(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  return crypto.timingSafeEqual(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
 }
 
-function isMediafire(url) {
-  try {
-    const h = new URL(url).hostname.toLowerCase();
-    return h === "mediafire.com" || h.endsWith(".mediafire.com");
-  } catch {
-    return false;
-  }
-}
+const docUrl = (col, id) =>
+  `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${col}/${encodeURIComponent(id)}`;
 
-const docUrl = (id) =>
-  `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${TICKETS_COL}/${encodeURIComponent(id)}`;
+const str = (fields, k) => (typeof fields?.[k]?.stringValue === "string" ? fields[k].stringValue.trim() : "");
 
 export default async function handler(req, res) {
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    return res.status(405).json({ error: "Method not allowed" });
+  if (req.method !== "GET") return res.status(405).send("Method not allowed");
+
+  const sid = String(req.query.sid || "");
+  const slug = String(req.query.slug || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  const exp = Number(req.query.exp || 0);
+  const token = String(req.query.token || "");
+  const now = Date.now();
+
+  if (!sid || !slug || !exp || !token) return res.status(400).send("Missing params");
+  if (now > exp) return res.status(410).send("Download link expired");
+  if (!safeEqualHex(token, sign(`dl.${sid}.${slug}.${exp}`))) return res.status(403).send("Invalid token");
+
+  const sRes = await fetch(docUrl(SESSIONS_COL, sid));
+  if (!sRes.ok) return res.status(404).send("Session not found");
+  const sFields = (await sRes.json()).fields || {};
+  if (str(sFields, "status") !== "verified" || str(sFields, "slug") !== slug) {
+    return res.status(403).send("Session not verified");
   }
 
-  const token = String(req.query?.t || "").replace(/[^a-f0-9]/gi, "");
-  const infoOnly = req.query?.info === "1";
-  if (!token) return res.status(403).json({ error: "Thiếu token" });
+  const fRes = await fetch(docUrl(FILES_COL, slug));
+  if (!fRes.ok) return res.status(404).send("File not found");
+  const fFields = (await fRes.json()).fields || {};
+  const url = str(fFields, "url") || str(fFields, "downloadUrl") || str(fFields, "mediafireUrl");
+  if (!/^https?:\/\//i.test(url)) return res.status(400).send("Invalid target URL");
 
-  const r = await fetch(docUrl(token));
-  if (!r.ok) return res.status(403).json({ error: "Ticket không hợp lệ hoặc đã hết hạn" });
-
-  const f = (await r.json()).fields || {};
-  const fileUrl = f.fileUrl?.stringValue || "";
-  const ipHash = f.ipHash?.stringValue || "";
-  const uaHash = f.uaHash?.stringValue || "";
-  const expiresAt = Number(f.expiresAt?.integerValue || 0);
-  const usedCount = Number(f.usedCount?.integerValue || 0);
-  const maxUses = Number(f.maxUses?.integerValue || 1);
-  const mediafire = Boolean(f.isMediafire?.booleanValue) || isMediafire(fileUrl);
-
-  if (!fileUrl || Date.now() > expiresAt) {
-    await fetch(docUrl(token), { method: "DELETE" }).catch(() => {});
-    return res.status(410).json({ error: "Ticket đã hết hạn" });
-  }
-
-  if (usedCount >= maxUses) {
-    return res.status(403).json({ error: "Ticket đã dùng hết lượt" });
-  }
-
-  const curIpHash = hash(getIp(req));
-  const curUaHash = hash(req.headers["user-agent"] || "");
-  if (curIpHash !== ipHash || curUaHash !== uaHash) {
-    return res.status(403).json({ error: "Sai IP hoặc thiết bị đã vượt" });
-  }
-
-  // Cho giao diện /dl kiểm tra trước khi bấm nút tải (không tốn lượt)
-  if (infoOnly) {
-    res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({
-      ok: true,
-      source: mediafire ? "MediaFire" : "Direct / IPA",
-      isMediafire: mediafire,
-      remainingUses: Math.max(0, maxUses - usedCount),
-      expiresInSec: Math.max(0, Math.floor((expiresAt - Date.now()) / 1000)),
-    });
-  }
-
-  // Bấm nút tải -> cộng usedCount rồi mới chuyển hướng
-  await fetch(`${docUrl(token)}?updateMask.fieldPaths=usedCount`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      fields: { usedCount: { integerValue: String(usedCount + 1) } },
-    }),
-  }).catch(() => {});
-
-  res.writeHead(302, {
-    Location: fileUrl,
-    "Cache-Control": "no-store, no-cache, must-revalidate",
-    "X-Robots-Tag": "noindex, nofollow",
-  });
-  res.end();
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  return res.redirect(302, url);
 }
