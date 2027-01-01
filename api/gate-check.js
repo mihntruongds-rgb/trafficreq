@@ -1,16 +1,32 @@
 const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "aether-mihntruong";
 const FILES_COL = "gated_files";
 
+const normSlug = (s) =>
+  String(s || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "");
+
 export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method !== "POST" && req.method !== "GET") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
 
   let body = req.body;
   if (typeof body === "string") {
     try { body = JSON.parse(body); } catch { body = {}; }
   }
-  const slugs = Array.isArray(body?.slugs)
-    ? [...new Set(body.slugs.map((s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "")).filter(Boolean))].slice(0, 80)
-    : [];
+
+  const rawSlugs =
+    req.method === "GET"
+      ? String(req.query?.slugs || "").split(",")
+      : Array.isArray(body?.slugs) ? body.slugs : [];
+
+  const slugs = [...new Set(rawSlugs.map(normSlug).filter(Boolean))].slice(0, 80);
 
   const existing = [];
   await Promise.all(
