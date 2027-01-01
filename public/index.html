@@ -141,16 +141,55 @@
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 28px -16px rgba(56, 189, 248, 0.55);
     }
-    .row-left { display: flex; align-items: center; gap: 13px; min-width: 0; }
+    .row-left { display: flex; align-items: center; gap: 13px; min-width: 0; flex: 1; }
     .file-ico {
       width: 44px; height: 44px; border-radius: 15px; flex-shrink: 0;
       display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff;
       background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(168,85,247,0.32));
       border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
     }
-    .row-info { min-width: 0; }
+    .row-info { min-width: 0; flex: 1; }
+    .row-name-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
     .row-name { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row-tag { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Chấm phát sáng trạng thái gated */
+    .gate-dot {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .gate-dot::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 999px;
+      opacity: 0.7;
+      animation: gatePulse 1.9s ease-out infinite;
+    }
+    .gate-dot.ready {
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.95), 0 0 16px rgba(52, 211, 153, 0.55);
+    }
+    .gate-dot.ready::after {
+      border: 1.5px solid rgba(52, 211, 153, 0.85);
+    }
+    .gate-dot.missing {
+      background: #fb7185;
+      box-shadow: 0 0 8px rgba(251, 113, 133, 0.95), 0 0 16px rgba(251, 113, 133, 0.55);
+    }
+    .gate-dot.missing::after {
+      border: 1.5px solid rgba(251, 113, 133, 0.85);
+    }
+    @keyframes gatePulse {
+      0%   { transform: scale(0.75); opacity: 0.85; }
+      70%  { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
     .check-pill {
       flex-shrink: 0; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
       color: var(--muted); background: rgba(255,255,255,0.06); border: 1px solid var(--border-soft);
@@ -291,7 +330,7 @@
       <button type="button" data-cat="cheat" data-idx="2">Cheat</button>
     </nav>
 
-    <div class="meta-bar"><span id="countText">Đang tải danh sách...</span><span>IP-Lock • Cổng ẩn</span></div>
+    <div class="meta-bar"><span id="countText">Đang tải danh sách...</span><span>🟢 Sẵn sàng • 🔴 Chưa upd</span></div>
     <section class="list" id="fileList"></section>
   </main>
 
@@ -447,7 +486,7 @@
     if (params.get("done") === "1") sessionStorage.setItem("l4s_ok", "1");
     if (verified) { document.getElementById("statusPill").classList.add("ok"); document.getElementById("statusText").textContent = "Đã vượt"; }
 
-    let FILES = [], activeCat = "all", query = "", selectedSlug = params.get("slug") || "", fadeTimer = null;
+    let FILES = [], GATED_SET = new Set(), activeCat = "all", query = "", selectedSlug = params.get("slug") || "", fadeTimer = null;
     const CATS = ["all", "mod", "cheat"];
     const searchInput = document.getElementById("searchInput"), clearBtn = document.getElementById("clearBtn");
     const segEl = document.getElementById("segTabs"), segThumb = document.getElementById("segThumb"), segButtons = [...document.querySelectorAll("#segTabs button")];
@@ -455,8 +494,19 @@
     const dock = document.getElementById("dock"), dockTitle = document.getElementById("dockTitle"), dockSub = document.getElementById("dockSub"), dockBtn = document.getElementById("dockBtn");
 
     const normalize = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+    const normSlug = (s) => String(s || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
     const detectType = (f) => { const s = normalize(`${f.slug} ${f.name} ${f.tag}`); return (s.includes("cheat") || s.includes("hack") || s.includes("script") || s.includes("cfg")) ? "cheat" : "mod"; };
     const getFiltered = () => { const q = normalize(query); return FILES.filter((f) => (activeCat === "all" || detectType(f) === activeCat) && (!q || normalize(`${f.name} ${f.tag} ${f.slug}`).includes(q))); };
+
+    // Kiểm tra card đã có slug trong gated_files (hoặc flag trả về từ /api/list) chưa
+    function isGatedReady(f) {
+      if (typeof f.hasGate === "boolean") return f.hasGate;
+      if (typeof f.gated === "boolean") return f.gated;
+      if (typeof f.ready === "boolean") return f.ready;
+      const slug = normSlug(f.slug);
+      if (GATED_SET.size > 0) return GATED_SET.has(slug);
+      return Boolean(f.url && /^https?:\/\//i.test(String(f.url).trim()));
+    }
 
     function render() {
       const items = getFiltered();
@@ -467,18 +517,44 @@
       } else {
         items.forEach((f, i) => {
           const isSel = f.slug === selectedSlug;
+          const ready = isGatedReady(f);
           const row = document.createElement("div");
           row.className = "row" + (isSel ? " selected" : "");
           row.style.animationDelay = `${Math.min(i * 0.035, 0.25)}s`;
-          row.innerHTML = `<div class="row-left"><div class="file-ico">${detectType(f) === "cheat" ? "CH" : "MD"}</div><div class="row-info"><div class="row-name">${f.name}</div><div class="row-tag">${f.tag || f.slug}</div></div></div><div class="check-pill">${isSel ? "Đã chọn" : "Chọn"}</div>`;
-          row.onclick = () => { const wasSel = f.slug === selectedSlug; selectedSlug = wasSel ? "" : f.slug; wasSel ? SFX.close() : SFX.tap(); render(); };
+          row.innerHTML = `
+            <div class="row-left">
+              <div class="file-ico">${detectType(f) === "cheat" ? "CH" : "MD"}</div>
+              <div class="row-info">
+                <div class="row-name-wrap">
+                  <span class="gate-dot ${ready ? "ready" : "missing"}" title="${ready ? "Đã có link trong gated_files" : "Chưa có slug trong gated_files"}"></span>
+                  <div class="row-name"></div>
+                </div>
+                <div class="row-tag"></div>
+              </div>
+            </div>
+            <div class="check-pill">${isSel ? "Đã chọn" : "Chọn"}</div>
+          `;
+          row.querySelector(".row-name").textContent = f.name;
+          row.querySelector(".row-tag").textContent = `${f.tag || f.slug}${ready ? "" : " • Chưa upd link"}`;
+          row.onclick = () => {
+            const wasSel = f.slug === selectedSlug;
+            selectedSlug = wasSel ? "" : f.slug;
+            wasSel ? SFX.close() : SFX.tap();
+            render();
+          };
           listEl.appendChild(row);
           if (i < items.length - 1) { const div = document.createElement("div"); div.className = "divider"; listEl.appendChild(div); }
         });
       }
       const selFile = FILES.find((f) => f.slug === selectedSlug);
       if (!selFile) dock.classList.add("hidden");
-      else { dock.classList.remove("hidden"); dockTitle.textContent = selFile.name; dockSub.textContent = "Khóa IP & vượt Link4Sub qua cổng ẩn"; dockBtn.textContent = "Vượt ngay"; }
+      else {
+        const ready = isGatedReady(selFile);
+        dock.classList.remove("hidden");
+        dockTitle.textContent = selFile.name;
+        dockSub.textContent = ready ? "Khóa IP & vượt Link4Sub qua cổng ẩn" : "Chưa có slug trong gated_files (có thể lỗi 404)";
+        dockBtn.textContent = "Vượt ngay";
+      }
     }
 
     function syncThumb(idx, animate = true) {
@@ -592,6 +668,9 @@
         FILES = Array.isArray(data.files)
           ? data.files.filter((f) => f && f.slug && f.name && !String(f.name).startsWith("`") && !String(f.name).startsWith("*"))
           : [];
+        if (Array.isArray(data.gatedSlugs)) {
+          GATED_SET = new Set(data.gatedSlugs.map(normSlug));
+        }
       } catch {
         FILES = [];
       }
