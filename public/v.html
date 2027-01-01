@@ -24,7 +24,6 @@
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     html,body{margin:0;min-height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;overflow-x:hidden}
 
-    /* Dot-matrix + Aurora background */
     .stage{position:relative;min-height:100svh;display:grid;place-items:center;padding:20px 14px 36px;isolation:isolate}
     #dots{position:fixed;inset:0;z-index:-3;opacity:.55}
     .aurora{position:fixed;inset:-20%;z-index:-2;pointer-events:none;filter:blur(70px);opacity:.72;
@@ -36,14 +35,12 @@
     }
     @keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-2%,2%,0) scale(1.06)}}
 
-    /* Top bar */
     .topbar{width:100%;max-width:460px;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
     .brand{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);font-size:13px;font-weight:600;text-decoration:none;color:var(--txt)}
     .brand .dot{width:8px;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 12px var(--accent2)}
     .icon-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);color:var(--txt);font-size:12.5px;font-weight:600;cursor:pointer;transition:.18s transform,.18s border-color}
     .icon-btn:active{transform:scale(.95)}
 
-    /* Liquid Glass Card */
     .card{width:100%;max-width:460px;border-radius:var(--r);padding:22px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(26px) saturate(150%);box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 var(--glass-hi);animation:fadeIn .32s ease both}
     @keyframes fadeIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 
@@ -58,21 +55,17 @@
     @keyframes shine{to{background-position:200% center}}
     .sub{margin:0 0 14px;font-size:13.5px;color:var(--muted);line-height:1.45}
 
-    /* Progress bar */
     .bar-wrap{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:16px}
     .bar{height:100%;width:15%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .45s cubic-bezier(.22,1,.36,1)}
 
-    /* Alert (alr) */
     .alr{display:none;margin:12px 0;padding:12px 14px;border-radius:16px;background:var(--warn-bg);border:1px solid var(--warn-line);color:var(--warn-txt);font-size:13.5px;line-height:1.48}
 
-    /* Key box (key) */
     .keybox{display:none;margin:12px 0;padding:13px 14px;border-radius:16px;background:rgba(7,10,16,.62);border:1px solid var(--line)}
     .key-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:8px}
     .key-body{display:flex;align-items:center;gap:8px}
     .key-body code{flex:1;font-size:14px;font-weight:600;color:#fff;word-break:break-all;letter-spacing:.02em}
     .key-body code.masked{-webkit-text-security:disc;text-security:disc}
 
-    /* Actions */
     .stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}
     .btn{width:100%;padding:13px 16px;border-radius:15px;border:1px solid transparent;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.16s transform,.16s opacity,.16s box-shadow}
     .btn:active:not(:disabled){transform:scale(.97)}
@@ -82,10 +75,8 @@
     .btn-ghost{color:var(--txt);background:rgba(255,255,255,.06);border-color:var(--line)}
     .btn-mini{padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--txt);font-size:12px;font-weight:600;cursor:pointer}
 
-    /* Extra info strip */
     .foot-meta{display:flex;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--muted)}
 
-    /* Modal */
     .modal-bg{position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:16px;background:rgba(3,6,12,.72);backdrop-filter:blur(10px)}
     .modal-bg.open{display:grid;animation:fadeIn .18s ease}
     .modal{width:100%;max-width:370px;border-radius:20px;padding:20px;background:rgba(19,27,42,.92);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.65)}
@@ -93,7 +84,6 @@
     .modal p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
     .modal-row{display:flex;gap:10px;margin-top:16px}
 
-    /* Toast */
     .toast{position:fixed;left:50%;bottom:20px;z-index:60;transform:translate(-50%,16px);opacity:0;pointer-events:none;padding:10px 15px;border-radius:999px;background:rgba(15,23,42,.92);border:1px solid var(--line);color:#fff;font-size:13px;font-weight:600;transition:.22s ease;white-space:nowrap}
     .toast.show{opacity:1;transform:translate(-50%,0)}
   </style>
@@ -165,7 +155,6 @@
   <iframe id="dlFrame" style="display:none" referrerpolicy="no-referrer"></iframe>
 
   <script>
-    // --- Web Audio SFX ---
     const SFX = (() => {
       let ctx = null, muted = localStorage.getItem("sfx_muted") === "1";
       const ensure = () => {
@@ -198,13 +187,12 @@
       };
     })();
 
-    // --- Animated Dot-Matrix Canvas ---
     (() => {
       const cv = document.getElementById("dots"), cx = cv.getContext("2d");
-      let w = 0, h = 0, t = 0;
+      let t = 0;
       const resize = () => {
         const dpr = Math.min(devicePixelRatio || 1, 2);
-        w = cv.width = innerWidth * dpr; h = cv.height = innerHeight * dpr;
+        cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
         cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
         cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       };
@@ -224,7 +212,6 @@
       loop();
     })();
 
-    // --- Toast ---
     let toastTimer;
     const toast = (msg) => {
       const el = document.getElementById("toast");
@@ -232,13 +219,13 @@
       clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
     };
 
-    // --- Gate Verify Flow ---
     const q = new URLSearchParams(location.search);
+    const getCookie = (n) => decodeURIComponent((document.cookie.match(new RegExp(`(?:^|; )${n}=([^;]*)`)) || [])[1] || "");
     const payload = {
-      sid: q.get("sid") || "",
-      slug: (q.get("slug") || "").trim().toLowerCase(),
-      exp: Number(q.get("exp") || 0),
-      sig: q.get("sig") || "",
+      sid:  q.get("sid")  || sessionStorage.getItem("pending_sid")  || getCookie("l4s_sid")  || "",
+      slug: (q.get("slug") || sessionStorage.getItem("pending_slug") || getCookie("l4s_slug") || "").trim().toLowerCase(),
+      exp:  Number(q.get("exp") || sessionStorage.getItem("pending_exp") || getCookie("l4s_exp") || 0),
+      sig:  q.get("sig")  || sessionStorage.getItem("pending_sig")  || getCookie("l4s_sig")  || "",
     };
 
     const sfxBtn = document.getElementById("sfxBtn");
@@ -268,6 +255,15 @@
 
       badge.className = "pill"; badge.textContent = "VERIFYING";
       bar.style.width = "45%"; dlBtn.disabled = true;
+
+      if (!payload.sid || !payload.slug || !payload.exp || !payload.sig) {
+        SFX.err();
+        badge.className = "pill err"; badge.textContent = "DENIED";
+        bar.style.width = "100%";
+        title.textContent = "Không xác thực được";
+        status.textContent = "Thiếu tham số xác thực (cả URL lẫn phiên lưu tạm đều trống).";
+        return;
+      }
 
       try {
         const res = await fetch("/api/gate-verify", {
