@@ -186,17 +186,79 @@
     .dock-btn:active { transform: scale(0.9); }
     .dock-btn:disabled { opacity: 0.55; cursor: wait; }
 
-    .result-sheet {
-      display: none; margin-top: 16px; padding: 14px 16px; border-radius: 20px;
-      background: rgba(52, 211, 153, 0.11); border: 1px solid rgba(52, 211, 153, 0.35);
-      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); font-size: 13px; line-height: 1.5;
+    /* Popup kiểu SideInstaller */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      display: grid; place-items: center; padding: 20px;
+      background: rgba(5, 8, 16, 0.68);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.24s var(--smooth);
     }
-    .result-sheet.err { background: rgba(251, 113, 133, 0.12); border-color: rgba(251, 113, 133, 0.38); color: #fecdd3; }
-    .result-sheet.show { display: block; animation: springSheet 0.5s var(--spring-ui) both; }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .modal-card {
+      width: 100%; max-width: 410px;
+      padding: 20px 20px 18px;
+      border-radius: 26px;
+      background: linear-gradient(165deg, rgba(26, 35, 56, 0.92), rgba(16, 22, 36, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 32px 70px -16px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transform: translate3d(0, 20px, 0) scale(0.9);
+      opacity: 0;
+      transition: transform 0.44s var(--spring-ui), opacity 0.22s ease;
+    }
+    .modal-backdrop.open .modal-card { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+    .modal-backdrop.closing .modal-card { transform: translate3d(0, 14px, 0) scale(0.93); opacity: 0; transition: transform 0.2s var(--smooth), opacity 0.18s ease; }
+
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .modal-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .modal-ico { width: 22px; height: 22px; flex-shrink: 0; color: #fb7185; display: grid; place-items: center; }
+    .modal-card.ok .modal-ico { color: #34d399; }
+    .modal-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; color: #f8fafc; }
+
+    .modal-close {
+      width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255, 255, 255, 0.08); color: rgba(226, 232, 240, 0.88);
+      display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+      transition: transform 0.3s var(--spring-ui), background 0.2s ease;
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.14); }
+    .modal-close:active { transform: scale(0.86); }
+
+    .modal-body {
+      font-size: 14.5px; line-height: 1.56; color: rgba(226, 232, 240, 0.86);
+      margin-bottom: 18px; word-break: break-word;
+    }
+
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .m-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 46px; padding: 0 12px; border-radius: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f1f5f9; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.3s var(--spring-ui), background 0.2s ease, border-color 0.2s ease;
+    }
+    .m-btn svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.9; }
+    .m-btn:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.2); }
+    .m-btn:active { transform: scale(0.94); }
+
+    .toast {
+      position: fixed; left: 50%; top: 18px; z-index: 80;
+      transform: translate(-50%, -18px) scale(0.94); opacity: 0; pointer-events: none;
+      padding: 9px 15px; border-radius: 999px;
+      background: rgba(18, 25, 42, 0.94); border: 1px solid rgba(255,255,255,0.16);
+      color: #f8fafc; font-size: 12.5px; font-weight: 600;
+      box-shadow: 0 14px 32px -10px rgba(0,0,0,0.8);
+      transition: transform 0.38s var(--spring-ui), opacity 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 
     @keyframes springEnter { 0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.96); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
     @keyframes springRow   { 0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.97); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
-    @keyframes springSheet { 0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.94); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
   </style>
 </head>
 <body>
@@ -231,7 +293,6 @@
 
     <div class="meta-bar"><span id="countText">Đang tải danh sách...</span><span>IP-Lock • Cổng ẩn</span></div>
     <section class="list" id="fileList"></section>
-    <div class="result-sheet" id="resultSheet"></div>
   </main>
 
   <div class="dock hidden" id="dock">
@@ -241,6 +302,49 @@
     </div>
     <button class="dock-btn" id="dockBtn" type="button">Vượt ngay</button>
   </div>
+
+  <!-- Popup kiểu SideInstaller -->
+  <div class="modal-backdrop" id="alertModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="modal-ico" id="modalIco">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div class="modal-title" id="modalTitle">Đã dừng tạo phiên</div>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Đóng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" width="14" height="14">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <p class="modal-body" id="modalBody"></p>
+
+      <div class="modal-actions">
+        <button type="button" class="m-btn" id="modalRetryBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            <line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span id="modalRetryText">Thử lại ngay</span>
+        </button>
+        <button type="button" class="m-btn" id="modalCopyBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span>Sao chép nhật ký</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Đã sao chép nhật ký</div>
 
   <script>
     const SFX = (() => {
@@ -283,6 +387,62 @@
     sfxBtn.addEventListener("click", () => { SFX.toggle(); syncSfxBtn(); });
     syncSfxBtn();
 
+    // Toast & Modal helpers
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    const alertModal = document.getElementById("alertModal");
+    const modalCard = document.getElementById("modalCard");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalBody = document.getElementById("modalBody");
+    const modalCloseBtn = document.getElementById("modalCloseBtn");
+    const modalRetryBtn = document.getElementById("modalRetryBtn");
+    const modalCopyBtn = document.getElementById("modalCopyBtn");
+    let lastErrorLog = "";
+    let lastRetryFn = null;
+
+    function openModal({ title = "Đã dừng tạo phiên", message = "", log = "", ok = false, onRetry = null }) {
+      modalCard.classList.toggle("ok", ok);
+      modalTitle.textContent = title;
+      modalBody.textContent = message;
+      lastErrorLog = log || message;
+      lastRetryFn = onRetry;
+      alertModal.classList.remove("closing");
+      alertModal.classList.add("open");
+    }
+
+    function closeModal() {
+      if (!alertModal.classList.contains("open")) return;
+      SFX.close();
+      alertModal.classList.add("closing");
+      setTimeout(() => {
+        alertModal.classList.remove("open", "closing");
+      }, 200);
+    }
+
+    modalCloseBtn.addEventListener("click", closeModal);
+    alertModal.addEventListener("click", (e) => { if (e.target === alertModal) closeModal(); });
+    modalCopyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard?.writeText(lastErrorLog);
+        SFX.ok();
+        showToast("Đã sao chép nhật ký");
+      } catch {
+        SFX.err();
+        showToast("Không sao chép được");
+      }
+    });
+    modalRetryBtn.addEventListener("click", () => {
+      closeModal();
+      if (typeof lastRetryFn === "function") setTimeout(lastRetryFn, 160);
+    });
+
     const params = new URLSearchParams(location.search);
     const verified = params.get("done") === "1" || sessionStorage.getItem("l4s_ok") === "1";
     if (params.get("done") === "1") sessionStorage.setItem("l4s_ok", "1");
@@ -294,7 +454,6 @@
     const segEl = document.getElementById("segTabs"), segThumb = document.getElementById("segThumb"), segButtons = [...document.querySelectorAll("#segTabs button")];
     const listEl = document.getElementById("fileList"), countText = document.getElementById("countText");
     const dock = document.getElementById("dock"), dockTitle = document.getElementById("dockTitle"), dockSub = document.getElementById("dockSub"), dockBtn = document.getElementById("dockBtn");
-    const resultSheet = document.getElementById("resultSheet");
 
     const normalize = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
     const detectType = (f) => { const s = normalize(`${f.slug} ${f.name} ${f.tag}`); return (s.includes("cheat") || s.includes("hack") || s.includes("script") || s.includes("cfg")) ? "cheat" : "mod"; };
@@ -313,7 +472,7 @@
           row.className = "row" + (isSel ? " selected" : "");
           row.style.animationDelay = `${Math.min(i * 0.035, 0.25)}s`;
           row.innerHTML = `<div class="row-left"><div class="file-ico">${detectType(f) === "cheat" ? "CH" : "MD"}</div><div class="row-info"><div class="row-name">${f.name}</div><div class="row-tag">${f.tag || f.slug}</div></div></div><div class="check-pill">${isSel ? "Đã chọn" : "Chọn"}</div>`;
-          row.onclick = () => { const wasSel = f.slug === selectedSlug; selectedSlug = wasSel ? "" : f.slug; wasSel ? SFX.close() : SFX.tap(); resultSheet.className = "result-sheet"; render(); };
+          row.onclick = () => { const wasSel = f.slug === selectedSlug; selectedSlug = wasSel ? "" : f.slug; wasSel ? SFX.close() : SFX.tap(); render(); };
           listEl.appendChild(row);
           if (i < items.length - 1) { const div = document.createElement("div"); div.className = "divider"; listEl.appendChild(div); }
         });
@@ -363,7 +522,7 @@
     searchInput.addEventListener("input", (e) => { query = e.target.value; clearBtn.classList.toggle("show", query.length > 0); render(); });
     clearBtn.addEventListener("click", () => { searchInput.value = ""; query = ""; clearBtn.classList.remove("show"); SFX.close(); searchInput.focus(); render(); });
 
-    dockBtn.addEventListener("click", async () => {
+    async function runGateStart() {
       const selFile = FILES.find((f) => f.slug === selectedSlug);
       if (!selFile) return;
       SFX.launch(); dockBtn.disabled = true; dockBtn.textContent = "Đang khóa IP...";
@@ -386,9 +545,18 @@
         const target = selFile.l4sUrl || data.gateUrl;
         setTimeout(() => { location.href = target; }, 160);
       } catch (err) {
-        SFX.err(); resultSheet.className = "result-sheet err show"; resultSheet.textContent = err.message || "Lỗi kết nối server.";
+        SFX.err();
+        const msg = err?.message || "Lỗi kết nối server.";
+        openModal({
+          title: "Đã dừng tạo phiên",
+          message: `Không thể khởi tạo phiên cho "${selFile.name}". Chi tiết: ${msg}. Hãy kiểm tra kết nối hoặc thử lại sau.`,
+          log: `[${new Date().toISOString()}] slug=${selFile.slug}\nerror=${msg}`,
+          onRetry: runGateStart,
+        });
       } finally { dockBtn.disabled = false; dockBtn.textContent = "Vượt ngay"; }
-    });
+    }
+
+    dockBtn.addEventListener("click", runGateStart);
 
     (async () => {
       try {
