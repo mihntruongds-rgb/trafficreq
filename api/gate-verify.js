@@ -1,11 +1,12 @@
 import crypto from "crypto";
 
-const PROJECT_ID = "aether-mihntruong";
+const PROJECT_ID = process.env.FIREBASE_PROJECT_ID || "aether-mihntruong";
 const SESSIONS_COL = "gate_sessions";
 const FILES_COL = "gated_files";
 const SALT = process.env.TOKEN_SALT || "change_me_salt";
 const SIGN_SECRET = process.env.GATE_SIGN_SECRET || SALT;
-const MIN_WAIT_MS = 10_000;
+const MIN_WAIT_MS = Number(process.env.GATE_MIN_WAIT_MS || 0);
+const DL_TTL_MS = 5 * 60 * 1000;
 
 function getIp(req) {
   const xff = req.headers["x-forwarded-for"];
@@ -21,86 +22,107 @@ function sign(payload) {
   return crypto.createHmac("sha256", SIGN_SECRET).update(payload).digest("hex").slice(0, 24);
 }
 
-function safeEqualHex(a, b) {
-  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
-  return crypto.timingSafeEqual(Buffer.from(a, "utf8"), Buffer.from(b, "utf8"));
+function parseCookies(header = "") {
+  const out = {};
+  header.split(";").forEach((pair) => {
+    const idx = pair.indexOf("=");
+    if (idx === -1) return;
+    const k = pair.slice(0, idx).trim();
+    const v = pair.slice(idx + 1).trim();
+    try { out[k] = decodeURIComponent(v); } catch { out[k] = v; }
+  });
+  return out;
 }
+
+const getStr = (fields, k) => fields?.[k]?.stringValue || "";
+const getNum = (fields, k) => Number(fields?.[k]?.integerValue || fields?.[k]?.doubleValue || 0);
+const getBool = (fields, k) => Boolean(fields?.[k]?.booleanValue);
 
 const docUrl = (col, id) =>
   `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${col}/${encodeURIComponent(id)}`;
 
-const str = (fields, k) => (typeof fields?.[k]?.stringValue === "string" ? fields[k].stringValue.trim() : "");
-const num = (fields, k) => {
-  const n = Number(fields?.[k]?.integerValue ?? fields?.[k]?.stringValue ?? 0);
-  return Number.isFinite(n) ? n : 0;
-};
-
-const isSafeHttpUrl = (u) => /^https?:\/\//i.test(u);
-
 export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method !== "POST" && req.method !== "GET") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
 
-  const { sid = "", slug: rawSlug = "", exp = 0, sig = "" } = req.body || {};
-  const slug = String(rawSlug).trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+  let body = req.body;
+  if (typeof body === "string") {
+    try { body = JSON.parse(body); } catch { body = {}; }
+  }
+  const cookies = parseCookies(req.headers.cookie || "");
+  const q = req.query || {};
+
+  const sid = String(body?.sid || q.sid || cookies.l4s_sid || "").trim();
+  const slug = String(body?.slug || q.slug || cookies.l4s_slug || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "");
+  const exp = Number(body?.exp || q.exp || cookies.l4s_exp || 0);
+  const sig = String(body?.sig || q.sig || cookies.l4s_sig || "").trim();
+
+  if (!sid || !slug || !exp || !sig) {
+    return res.status(400).json({ ok: false, error: "Thiếu tham số xác thực" });
+  }
+
   const now = Date.now();
-
-  if (!sid || !slug || !exp || !sig) return res.status(400).json({ error: "Thiếu tham số xác thực" });
-  if (now > Number(exp)) return res.status(410).json({ error: "Phiên đã hết hạn" });
+  if (now > exp) {
+    return res.status(403).json({ ok: false, error: "Phiên đã hết hạn" });
+  }
 
   const ipHash = sha(getIp(req)).slice(0, 32);
-  if (!safeEqualHex(String(sig), sign(`${sid}.${slug}.${exp}.${ipHash}`))) {
-    return res.status(403).json({ error: "Chữ ký không hợp lệ hoặc sai IP" });
+  const expectedSig = sign(`${sid}.${slug}.${exp}.${ipHash}`);
+  if (sig !== expectedSig) {
+    return res.status(403).json({ ok: false, error: "Sai chữ ký hoặc lệch IP" });
   }
 
-  const sRes = await fetch(docUrl(SESSIONS_COL, sid));
-  if (!sRes.ok) return res.status(404).json({ error: "Không tìm thấy phiên" });
-  const sFields = (await sRes.json()).fields || {};
+  try {
+    const sessRes = await fetch(docUrl(SESSIONS_COL, sid));
+    if (!sessRes.ok) {
+      return res.status(404).json({ ok: false, error: "Không tìm thấy phiên" });
+    }
+    const sessDoc = await sessRes.json();
+    const sf = sessDoc.fields || {};
 
-  const createdAt = num(sFields, "createdAt");
-  if (str(sFields, "slug") !== slug || (num(sFields, "expiresAt") && now > num(sFields, "expiresAt"))) {
-    return res.status(403).json({ error: "Phiên không khớp dữ liệu" });
+    if (getStr(sf, "slug") !== slug) {
+      return res.status(403).json({ ok: false, error: "Slug không khớp phiên" });
+    }
+    if (getBool(sf, "used")) {
+      return res.status(403).json({ ok: false, error: "Phiên đã được sử dụng" });
+    }
+    if (now > getNum(sf, "expiresAt")) {
+      return res.status(403).json({ ok: false, error: "Phiên đã hết hạn trên server" });
+    }
+    if (MIN_WAIT_MS > 0 && now - getNum(sf, "createdAt") < MIN_WAIT_MS) {
+      const waitSec = Math.ceil((MIN_WAIT_MS - (now - getNum(sf, "createdAt"))) / 1000);
+      return res.status(429).json({ ok: false, error: `Vui lòng chờ thêm ${waitSec}s` });
+    }
+
+    const fileRes = await fetch(docUrl(FILES_COL, slug));
+    if (!fileRes.ok) {
+      return res.status(404).json({ ok: false, error: `Chưa cấu hình file (slug: ${slug})` });
+    }
+    const fileDoc = await fileRes.json();
+    const ff = fileDoc.fields || {};
+
+    const dlExp = now + DL_TTL_MS;
+    const dlSig = sign(`dl.${sid}.${slug}.${dlExp}.${ipHash}`);
+    const downloadUrl = `/api/dl?sid=${encodeURIComponent(sid)}&slug=${encodeURIComponent(slug)}&exp=${dlExp}&sig=${dlSig}`;
+
+    return res.status(200).json({
+      ok: true,
+      slug,
+      title: getStr(ff, "title") || slug,
+      alr: getStr(ff, "alr"),
+      key: getStr(ff, "key"),
+      gk: getStr(ff, "gk"),
+      downloadUrl,
+    });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: err?.message || "Lỗi server" });
   }
-  if (str(sFields, "ipHash") && str(sFields, "ipHash") !== ipHash) {
-    return res.status(403).json({ error: "Sai thiết bị/IP" });
-  }
-  if (createdAt && now - createdAt < MIN_WAIT_MS) {
-    return res.status(429).json({ error: "Vui lòng hoàn thành bước vượt link trước khi xác thực" });
-  }
-
-  const fRes = await fetch(docUrl(FILES_COL, slug));
-  if (!fRes.ok) {
-    return res.status(404).json({ error: `Thiếu file trong Firestore gated_files (slug: ${slug})` });
-  }
-  const fFields = (await fRes.json()).fields || {};
-  const downloadUrl = str(fFields, "url") || str(fFields, "downloadUrl") || str(fFields, "mediafireUrl");
-  if (!downloadUrl || !isSafeHttpUrl(downloadUrl)) {
-    return res.status(404).json({ error: `File ${slug} thiếu url hợp lệ` });
-  }
-
-  const title = str(fFields, "title") || slug;
-  const alr = str(fFields, "alr");
-  const key = str(fFields, "key");
-  const rawGk = str(fFields, "gk");
-  const gk = isSafeHttpUrl(rawGk) ? rawGk : "";
-
-  await fetch(docUrl(SESSIONS_COL, sid), {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      fields: { ...sFields, status: { stringValue: "verified" }, verifiedAt: { integerValue: String(now) } },
-    }),
-  }).catch(() => {});
-
-  const dlExp = now + 5 * 60 * 1000;
-  const dlToken = sign(`dl.${sid}.${slug}.${dlExp}`);
-
-  return res.status(200).json({
-    ok: true,
-    slug,
-    title,
-    alr,
-    key,
-    gk,
-    downloadUrl: `/api/dl?sid=${encodeURIComponent(sid)}&slug=${encodeURIComponent(slug)}&exp=${dlExp}&token=${dlToken}`,
-  });
 }
