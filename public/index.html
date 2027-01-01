@@ -387,7 +387,6 @@
     sfxBtn.addEventListener("click", () => { SFX.toggle(); syncSfxBtn(); });
     syncSfxBtn();
 
-    // Toast & Modal helpers
     const toastEl = document.getElementById("toast");
     let toastTimer = null;
     function showToast(msg) {
@@ -522,28 +521,53 @@
     searchInput.addEventListener("input", (e) => { query = e.target.value; clearBtn.classList.toggle("show", query.length > 0); render(); });
     clearBtn.addEventListener("click", () => { searchInput.value = ""; query = ""; clearBtn.classList.remove("show"); SFX.close(); searchInput.focus(); render(); });
 
+    function buildRedirectUrl(selFile, gateUrlStr) {
+      const gu = new URL(gateUrlStr, location.origin);
+      if (!selFile?.l4sUrl) return gu.toString();
+      try {
+        const l4s = new URL(selFile.l4sUrl, location.origin);
+        for (const [k, v] of gu.searchParams.entries()) {
+          if (!l4s.searchParams.has(k)) l4s.searchParams.set(k, v);
+        }
+        return l4s.toString();
+      } catch {
+        return gu.toString();
+      }
+    }
+
     async function runGateStart() {
       const selFile = FILES.find((f) => f.slug === selectedSlug);
       if (!selFile) return;
       SFX.launch(); dockBtn.disabled = true; dockBtn.textContent = "Đang khóa IP...";
       try {
-        const res = await fetch("/api/gate-start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug: selFile.slug }) });
-        const raw = await res.text(); let data = {}; try { data = JSON.parse(raw); } catch {}
-        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}: ${raw.slice(0, 140)}`);
+        const res = await fetch("/api/gate-start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slug: selFile.slug }),
+        });
+        const raw = await res.text();
+        let data = {};
+        try { data = JSON.parse(raw); } catch {}
+        if (!res.ok || !data.gateUrl) throw new Error(data.error || `HTTP ${res.status}: ${raw.slice(0, 140)}`);
 
         const gu = new URL(data.gateUrl, location.origin);
         const sid = data.sid || gu.searchParams.get("sid") || "";
         const slug = gu.searchParams.get("slug") || selFile.slug;
-        const exp = gu.searchParams.get("exp") || "";
-        const sig = gu.searchParams.get("sig") || "";
+        const exp = data.exp || gu.searchParams.get("exp") || "";
+        const sig = data.sig || gu.searchParams.get("sig") || "";
         const now = String(Date.now());
 
-        ["pending_sid","pending_slug","pending_exp","pending_sig","pending_started_at"].forEach((k, i) => sessionStorage.setItem(k, [sid,slug,exp,sig,now][i]));
-        [["l4s_sid",sid],["l4s_slug",slug],["l4s_exp",exp],["l4s_sig",sig],["l4s_start",now]].forEach(([k,v]) => { document.cookie = `${k}=${encodeURIComponent(v)}; Max-Age=900; Path=/; SameSite=Lax`; });
+        ["pending_sid", "pending_slug", "pending_exp", "pending_sig", "pending_started_at"].forEach((k, i) => {
+          try { sessionStorage.setItem(k, [sid, slug, exp, sig, now][i]); } catch {}
+        });
+        const secureAttr = location.protocol === "https:" ? "; Secure" : "";
+        [["l4s_sid", sid], ["l4s_slug", slug], ["l4s_exp", exp], ["l4s_sig", sig], ["l4s_start", now]].forEach(([k, v]) => {
+          document.cookie = `${k}=${encodeURIComponent(v)}; Max-Age=900; Path=/; SameSite=Lax${secureAttr}`;
+        });
 
         SFX.ok();
-        const target = selFile.l4sUrl || data.gateUrl;
-        setTimeout(() => { location.href = target; }, 160);
+        const target = buildRedirectUrl(selFile, gu.toString());
+        setTimeout(() => { location.assign(target); }, 160);
       } catch (err) {
         SFX.err();
         const msg = err?.message || "Lỗi kết nối server.";
@@ -553,17 +577,26 @@
           log: `[${new Date().toISOString()}] slug=${selFile.slug}\nerror=${msg}`,
           onRetry: runGateStart,
         });
-      } finally { dockBtn.disabled = false; dockBtn.textContent = "Vượt ngay"; }
+      } finally {
+        dockBtn.disabled = false;
+        dockBtn.textContent = "Vượt ngay";
+      }
     }
 
     dockBtn.addEventListener("click", runGateStart);
 
     (async () => {
       try {
-        const res = await fetch("/api/list"); const data = await res.json();
-        FILES = Array.isArray(data.files) ? data.files.filter((f) => f && f.slug && f.name && !String(f.name).startsWith("`") && !String(f.name).startsWith("*")) : [];
-      } catch { FILES = []; }
+        const res = await fetch("/api/list", { cache: "no-store" });
+        const data = await res.json();
+        FILES = Array.isArray(data.files)
+          ? data.files.filter((f) => f && f.slug && f.name && !String(f.name).startsWith("`") && !String(f.name).startsWith("*"))
+          : [];
+      } catch {
+        FILES = [];
+      }
       render();
+      syncThumb(CATS.indexOf(activeCat), false);
     })();
   </script>
 </body>
