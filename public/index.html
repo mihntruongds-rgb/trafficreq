@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
   <!-- SEO -->
-  <title>mihntruong • Vault | SideInstaller & Kho IPA iOS</title>
-  <meta name="description" content="Kho tải IPA & mod iOS cập nhật liên tục tại mihntruong Vault. Kiểm tra trạng thái file trực tiếp qua Firestore.">
+  <title>mihntruong • Vault | SideInstaller &amp; Kho IPA iOS</title>
+  <meta name="description" content="Kho tải IPA &amp; mod iOS cập nhật liên tục tại mihntruong Vault. Kiểm tra trạng thái file trực tiếp qua Firestore.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://icreq.vercel.app/">
 
   <!-- Open Graph -->
   <meta property="og:title" content="mihntruong • Vault">
-  <meta property="og:description" content="Kho tải IPA & mod iOS an toàn, cập nhật nhanh.">
+  <meta property="og:description" content="Kho tải IPA &amp; mod iOS an toàn, cập nhật nhanh.">
   <meta property="og:url" content="https://icreq.vercel.app/">
   <meta property="og:type" content="website">
 
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#07070c">
 
   <style>
     :root {
@@ -35,12 +35,7 @@
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: var(--font);
@@ -51,7 +46,6 @@
       padding: env(safe-area-inset-top) 16px calc(32px + env(safe-area-inset-bottom));
     }
 
-    /* Aurora Ambient Background */
     .aurora {
       position: fixed;
       inset: 0;
@@ -70,29 +64,15 @@
       opacity: 0.22;
       animation: float 14s ease-in-out infinite alternate;
     }
-    .aurora::before {
-      background: #0a84ff;
-      top: -160px;
-      left: -120px;
-    }
-    .aurora::after {
-      background: #5e5ce6;
-      bottom: -180px;
-      right: -120px;
-      animation-delay: -7s;
-    }
+    .aurora::before { background: #0a84ff; top: -160px; left: -120px; }
+    .aurora::after { background: #5e5ce6; bottom: -180px; right: -120px; animation-delay: -7s; }
     @keyframes float {
       from { transform: translate(0, 0) scale(1); }
       to { transform: translate(40px, 30px) scale(1.08); }
     }
 
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      padding-top: 28px;
-    }
+    .container { max-width: 720px; margin: 0 auto; padding-top: 28px; }
 
-    /* Header */
     header {
       display: flex;
       align-items: center;
@@ -100,11 +80,7 @@
       gap: 12px;
       margin-bottom: 22px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
       width: 44px;
       height: 44px;
@@ -115,22 +91,9 @@
       box-shadow: 0 8px 24px var(--accent-glow);
       flex-shrink: 0;
     }
-    .brand-icon svg {
-      width: 22px;
-      height: 22px;
-      color: #fff;
-    }
-    h1 {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-    }
-    .subtitle {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .brand-icon svg { width: 22px; height: 22px; color: #fff; }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    .subtitle { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
     .status-pill {
       display: inline-flex;
@@ -148,16 +111,8 @@
       white-space: nowrap;
     }
 
-    /* Search & Filter */
-    .controls {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-    .search-box {
-      position: relative;
-      flex: 1;
-    }
+    .controls { display: flex; gap: 10px; margin-bottom: 18px; }
+    .search-box { position: relative; flex: 1; }
     .search-box svg {
       position: absolute;
       left: 14px;
@@ -182,13 +137,8 @@
       outline: none;
       transition: border-color 0.2s, background 0.2s;
     }
-    .search-box input::placeholder {
-      color: var(--muted);
-    }
-    .search-box input:focus {
-      border-color: rgba(10, 132, 255, 0.65);
-      background: rgba(255, 255, 255, 0.075);
-    }
+    .search-box input::placeholder { color: var(--muted); }
+    .search-box input:focus { border-color: rgba(10, 132, 255, 0.65); background: rgba(255, 255, 255, 0.075); }
 
     .refresh-btn {
       width: 44px;
@@ -210,13 +160,7 @@
     .refresh-btn.spinning svg { animation: spin 0.7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* List Cards - SideInstaller Style */
-    .list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
+    .list { display: flex; flex-direction: column; gap: 12px; }
     .card {
       position: relative;
       display: flex;
@@ -230,11 +174,7 @@
       -webkit-backdrop-filter: blur(22px);
       transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
     }
-    .card:hover {
-      background: var(--surface-hover);
-      border-color: rgba(255, 255, 255, 0.18);
-      transform: translateY(-1px);
-    }
+    .card:hover { background: var(--surface-hover); border-color: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }
 
     .app-icon {
       width: 52px;
@@ -249,56 +189,16 @@
       letter-spacing: -0.02em;
       color: #fff;
       flex-shrink: 0;
-      overflow: hidden;
     }
 
-    .meta {
-      flex: 1;
-      min-width: 0;
-    }
-    .title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .app-name {
-      font-size: 15.5px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .app-desc {
-      font-size: 12.5px;
-      color: var(--muted);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .badge {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #d1d1dc;
-    }
+    .meta { flex: 1; min-width: 0; }
+    .title-row { display: flex; align-items: center; gap: 8px; }
+    .app-name { font-size: 15.5px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .app-desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.08); color: #d1d1dc; }
 
-    /* Beacon SVG */
-    .beacon {
-      width: 10px;
-      height: 10px;
-      flex-shrink: 0;
-      overflow: visible;
-    }
+    .beacon { width: 10px; height: 10px; flex-shrink: 0; overflow: visible; }
     .beacon.online .core { fill: var(--green); }
     .beacon.online .ring { stroke: var(--green); animation: pulse 1.8s ease-out infinite; }
     .beacon.offline .core { fill: var(--red); }
@@ -310,7 +210,6 @@
       100% { r: 9; opacity: 0; }
     }
 
-    /* Action Button */
     .get-btn {
       padding: 9px 18px;
       border-radius: 999px;
@@ -327,39 +226,13 @@
       transition: background 0.18s, transform 0.15s, color 0.18s;
       flex-shrink: 0;
     }
-    .get-btn:hover {
-      background: var(--accent);
-      color: #fff;
-    }
-    .get-btn:active {
-      transform: scale(0.95);
-    }
-    .get-btn.disabled {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--muted);
-      pointer-events: none;
-    }
+    .get-btn:hover { background: var(--accent); color: #fff; }
+    .get-btn:active { transform: scale(0.95); }
+    .get-btn.disabled { background: rgba(255, 255, 255, 0.06); color: var(--muted); pointer-events: none; }
 
-    .empty {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
-      font-size: 14px;
-      border-radius: var(--radius);
-      border: 1px dashed var(--border);
-      background: rgba(255, 255, 255, 0.02);
-    }
+    .empty { text-align: center; padding: 40px 16px; color: var(--muted); font-size: 14px; border-radius: var(--radius); border: 1px dashed var(--border); background: rgba(255, 255, 255, 0.02); }
 
-    footer {
-      margin-top: 28px;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    footer a {
-      color: #d1d1dc;
-      text-decoration: none;
-    }
+    footer { margin-top: 28px; text-align: center; font-size: 12px; color: var(--muted); }
 
     @media (max-width: 480px) {
       header { flex-direction: column; align-items: flex-start; }
@@ -420,7 +293,6 @@
   </main>
 
   <script>
-    // Danh sách file hiển thị trên Vault
     const FILES = [
       {
         slug: "ipa-8bp-nova-pro-crack",
@@ -442,7 +314,7 @@
       }
     ];
 
-    const state = new Map(); // slug -> "checking" | "online" | "offline"
+    const state = new Map();
     const fileListEl = document.getElementById("fileList");
     const searchInput = document.getElementById("searchInput");
     const refreshBtn = document.getElementById("refreshBtn");
@@ -517,9 +389,7 @@
 
       const svg = overallStatus.querySelector(".beacon");
       svg.className.baseVal = "beacon " + (checking ? "checking" : onlineCount > 0 ? "online" : "offline");
-      statusText.textContent = checking
-        ? "Đang kiểm tra…"
-        : `${onlineCount}/${FILES.length} sẵn sàng`;
+      statusText.textContent = checking ? "Đang kiểm tra…" : `${onlineCount}/${FILES.length} sẵn sàng`;
     }
 
     async function checkGate() {
@@ -537,10 +407,7 @@
         });
         const data = await res.json();
         const existingSet = new Set((data && Array.isArray(data.existing) ? data.existing : []).map(normSlug));
-
-        slugs.forEach(s => {
-          state.set(s, existingSet.has(s) ? "online" : "offline");
-        });
+        slugs.forEach(s => state.set(s, existingSet.has(s) ? "online" : "offline"));
       } catch (err) {
         slugs.forEach(s => state.set(s, "offline"));
       } finally {
@@ -558,4 +425,3 @@
   </script>
 </body>
 </html>
-
